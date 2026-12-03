@@ -10,6 +10,7 @@ import {
   Divider,
   FormControlLabel,
   IconButton,
+  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -147,6 +148,28 @@ export function AdminEventQuestionDialog({
                   maxRows={3}
                   fullWidth
                 />
+              )}
+              {question.type === "fact" && (
+                <TextField
+                  select
+                  size="small"
+                  label="Ориентация шкалы"
+                  value={
+                    question.factProjectorOrientation === "horizontal" ? "horizontal" : "vertical"
+                  }
+                  onChange={(e) =>
+                    onUpdateQuestion({
+                      factProjectorOrientation:
+                        e.target.value === "horizontal" ? "horizontal" : "vertical",
+                    })
+                  }
+                  helperText="На проекторе заголовок вопроса не показывается — только шкала и два ответа."
+                  fullWidth
+                  slotProps={{ inputLabel: { shrink: true } }}
+                >
+                  <MenuItem value="vertical">Вертикальная</MenuItem>
+                  <MenuItem value="horizontal">Горизонтальная</MenuItem>
+                </TextField>
               )}
               <FormControlLabel
                 control={

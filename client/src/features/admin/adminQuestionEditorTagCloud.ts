@@ -89,14 +89,15 @@ export function createAdminQuestionEditorTagCloudMutations(ctx: AdminQuestionEdi
     liveCount: number,
     nextDisplayCount: number,
   ) {
-    const question = ctx.questionForms[questionIndex];
-    const nextOverrides = setOptionVoteCountOverrideRow(
-      question.optionVoteCountOverrides ?? [],
-      optionId,
-      liveCount,
-      nextDisplayCount,
-    );
     ctx.setQuestionForms((prev) => {
+      const question = prev[questionIndex];
+      if (!question) return prev;
+      const nextOverrides = setOptionVoteCountOverrideRow(
+        question.optionVoteCountOverrides ?? [],
+        optionId,
+        liveCount,
+        nextDisplayCount,
+      );
       const next = prev.map((q, idx) =>
         idx === questionIndex ? { ...q, optionVoteCountOverrides: nextOverrides } : q,
       );
@@ -106,9 +107,13 @@ export function createAdminQuestionEditorTagCloudMutations(ctx: AdminQuestionEdi
   }
 
   function clearOptionVoteCountOverride(questionIndex: number, optionId: string) {
-    const question = ctx.questionForms[questionIndex];
-    const nextOverrides = clearCountOverrideRow(question.optionVoteCountOverrides ?? [], optionId);
     ctx.setQuestionForms((prev) => {
+      const question = prev[questionIndex];
+      if (!question) return prev;
+      const nextOverrides = clearCountOverrideRow(
+        question.optionVoteCountOverrides ?? [],
+        optionId,
+      );
       const next = prev.map((q, idx) =>
         idx === questionIndex ? { ...q, optionVoteCountOverrides: nextOverrides } : q,
       );

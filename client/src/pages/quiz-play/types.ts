@@ -10,7 +10,7 @@ export type ActiveQuestion = {
   id: string;
   text: string;
   imageUrl?: string;
-  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   scoringMode?: "poll" | "quiz";
   /** Для ranking: квиз с эталоном или жюри (без зачёта в лидерборде) */
   rankingKind?: "quiz" | "jury";
@@ -77,10 +77,11 @@ export type PlayerVisibleResultTile = {
   questionId: string;
   text: string;
   imageUrl?: string;
-  type: "single" | "multi" | "ranking" | "temperature";
+  type: "single" | "multi" | "ranking" | "temperature" | "fact";
   rankingProjectorMetric?: "avg_rank" | "avg_score" | "total_score";
   temperatureValue?: number | null;
   temperatureSubtitle?: string | null;
+  factProjectorOrientation?: "vertical" | "horizontal";
   optionStats: PlayerVisibleResultOptionStat[];
 };
 
@@ -88,7 +89,7 @@ export type PlayerSubQuizReportQuestionRow = {
   questionId: string;
   order: number;
   text: string;
-  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   scoringMode: "poll" | "quiz";
   points: number;
   scoreAwarded: number | null;

@@ -114,7 +114,13 @@ export function AdminEventQuestionDialogOptionsSection({
                 >
                   <TextField
                     label={
-                      question.type === "tag_cloud" ? `Тег ${oIndex + 1}` : `Вариант ${oIndex + 1}`
+                      question.type === "tag_cloud"
+                        ? `Тег ${oIndex + 1}`
+                        : question.type === "fact"
+                          ? oIndex === 0
+                            ? "Вариант A (верх / лево)"
+                            : "Вариант B (низ / право)"
+                          : `Вариант ${oIndex + 1}`
                     }
                     value={option.text}
                     onChange={(e) => onUpdateOption(oIndex, { text: e.target.value })}
@@ -247,7 +253,8 @@ export function AdminEventQuestionDialogOptionsSection({
                   {isEditorQuizMode(question) &&
                     question.type !== "tag_cloud" &&
                     question.type !== "ranking" &&
-                    question.type !== "temperature" && (
+                    question.type !== "temperature" &&
+                    question.type !== "fact" && (
                       <Stack
                         direction="row"
                         spacing={0}
@@ -289,11 +296,13 @@ export function AdminEventQuestionDialogOptionsSection({
                   <IconButton
                     onClick={() => onRemoveOption(oIndex)}
                     disabled={
-                      question.type === "tag_cloud" && isEditorQuizMode(question)
-                        ? question.options.length <= 1
-                        : question.type === "ranking"
-                          ? question.options.length <= 3
-                          : question.options.length <= 2
+                      question.type === "fact"
+                        ? true
+                        : question.type === "tag_cloud" && isEditorQuizMode(question)
+                          ? question.options.length <= 1
+                          : question.type === "ranking"
+                            ? question.options.length <= 3
+                            : question.options.length <= 2
                     }
                     sx={{ flexShrink: 0, mt: 0.5 }}
                     aria-label="Удалить вариант"
@@ -303,21 +312,23 @@ export function AdminEventQuestionDialogOptionsSection({
                 </Stack>
               ))}
             </Stack>
-            <TextField
-              label="Новый вариант (введите и нажмите Enter)"
-              placeholder="Текст нового варианта"
-              value={newOptionText}
-              onChange={(e) => setNewOptionText(e.target.value)}
-              onBlur={onCommitNewOption}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  onCommitNewOption();
-                }
-              }}
-              size="small"
-              fullWidth
-            />
+            {question.type !== "fact" ? (
+              <TextField
+                label="Новый вариант (введите и нажмите Enter)"
+                placeholder="Текст нового варианта"
+                value={newOptionText}
+                onChange={(e) => setNewOptionText(e.target.value)}
+                onBlur={onCommitNewOption}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onCommitNewOption();
+                  }
+                }}
+                size="small"
+                fullWidth
+              />
+            ) : null}
           </>
         )}
       <Divider />
@@ -373,6 +384,15 @@ export function AdminEventQuestionDialogOptionsSection({
               });
               return;
             }
+            if (value === "fact") {
+              if (inQuiz) return;
+              onUpdateQuestion({
+                type: "fact",
+                editorQuizMode: false,
+                showQuestionTitle: false,
+              });
+              return;
+            }
             onUpdateQuestion({
               type: value as QuestionType,
               editorQuizMode: true,
@@ -401,6 +421,7 @@ export function AdminEventQuestionDialogOptionsSection({
           {question.subQuizId == null ? (
             <MenuItem value="temperature">Измерение температуры</MenuItem>
           ) : null}
+          {question.subQuizId == null ? <MenuItem value="fact">Факт</MenuItem> : null}
         </TextField>
         {getQuestionTypeSelectValue(question) === "geo_poll" ? (
           <TextField

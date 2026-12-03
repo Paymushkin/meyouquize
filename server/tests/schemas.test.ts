@@ -378,6 +378,53 @@ describe("replaceRoomContentSchema geo poll", () => {
   });
 });
 
+describe("replaceRoomContentSchema fact", () => {
+  const validFact = {
+    text: "Настоящая фотография?",
+    type: "fact" as const,
+    points: 1,
+    factProjectorOrientation: "vertical" as const,
+    options: [
+      { text: "Реальность", isCorrect: false },
+      { text: "Фейк", isCorrect: false },
+    ],
+  };
+
+  it("accepts valid fact question with two options", () => {
+    const parsed = replaceRoomContentSchema.safeParse({
+      subQuizzes: [],
+      standaloneQuestions: [validFact],
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("rejects fact with not exactly two options", () => {
+    const parsed = replaceRoomContentSchema.safeParse({
+      subQuizzes: [],
+      standaloneQuestions: [
+        {
+          ...validFact,
+          options: [{ text: "Только один", isCorrect: false }],
+        },
+      ],
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it("rejects fact inside sub-quizzes", () => {
+    const parsed = replaceRoomContentSchema.safeParse({
+      subQuizzes: [
+        {
+          title: "Квиз",
+          questions: [validFact],
+        },
+      ],
+      standaloneQuestions: [],
+    });
+    expect(parsed.success).toBe(false);
+  });
+});
+
 describe("upsertFeedbackFormSchema multi scales", () => {
   it("accepts multi question with option texts up to 120 chars", () => {
     const option = "Цифровая трансформация и новые технологии на практике";

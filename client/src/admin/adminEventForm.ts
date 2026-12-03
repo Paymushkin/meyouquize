@@ -20,7 +20,7 @@ import {
 
 /** Голосования комнаты: вопросы с subQuizId === null не привязаны к квизу. */
 
-export type QuestionType = "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+export type QuestionType = "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
 
 export type OptionForm = {
   id?: string;
@@ -77,6 +77,8 @@ export type QuestionForm = {
   tagCloudPlayerHint?: string;
   /** Для temperature: подзаголовок на проекторе над шкалой. */
   temperatureSubtitle?: string;
+  /** Для fact: ориентация шкалы на проекторе. */
+  factProjectorOrientation?: "vertical" | "horizontal";
   /** Для дебатов: id baseline-опроса «до». */
   debateBaselineQuestionId?: string | null;
   /** Side-by-side layout на проекторе (дебаты, от 2 вариантов). */
@@ -102,6 +104,8 @@ export function prismaQuestionTypeToFormType(type: AdminEventRoomQuestion["type"
       return "ranking";
     case "TEMPERATURE":
       return "temperature";
+    case "FACT":
+      return "fact";
     default:
       return "tag_cloud";
   }
@@ -111,7 +115,7 @@ export type AdminEventRoomQuestion = {
   id: string;
   text: string;
   imageUrl?: string | null;
-  type: "SINGLE" | "MULTI" | "TAG_CLOUD" | "RANKING" | "TEMPERATURE";
+  type: "SINGLE" | "MULTI" | "TAG_CLOUD" | "RANKING" | "TEMPERATURE" | "FACT";
   points: number;
   maxAnswers: number;
   isActive: boolean;
@@ -127,6 +131,7 @@ export type AdminEventRoomQuestion = {
   rankingPlayerHint?: string | null;
   tagCloudPlayerHint?: string | null;
   temperatureSubtitle?: string | null;
+  factProjectorOrientation?: string | null;
   debateBaselineQuestionId?: string | null;
   projectorDebateLayout?: boolean;
   debateSeriesId?: string | null;
@@ -243,7 +248,7 @@ export function editorQuizModeFromLoadedQuestion(
   if (q.type === "SINGLE" || q.type === "MULTI") {
     return q.options.some((o) => o.isCorrect);
   }
-  if (q.type === "TEMPERATURE") return false;
+  if (q.type === "TEMPERATURE" || q.type === "FACT") return false;
   return q.scoringMode === undefined || q.scoringMode === "QUIZ";
 }
 
@@ -273,11 +278,13 @@ export type QuestionTypeSelectValue =
   | "tag_cloud"
   | "poll"
   | "temperature"
+  | "fact"
   | "geo_poll"
   | "debate_poll";
 
 export function getQuestionTypeSelectValue(question: QuestionForm): QuestionTypeSelectValue {
   if (question.type === "temperature") return "temperature";
+  if (question.type === "fact") return "fact";
   if (isGeoPollPreset(question)) return "geo_poll";
   if (isDebatePollPreset(question)) return "debate_poll";
   if (
@@ -307,6 +314,7 @@ export function getQuestionTypeDisplayLabel(question: QuestionForm): string {
   if (value === "tag_cloud") return "Облако тегов";
   if (value === "ranking") return "Ранжирование";
   if (value === "temperature") return "Температура";
+  if (value === "fact") return "Факт";
   if (value === "multi") return "Несколько правильных";
   return "Один правильный";
 }
@@ -434,7 +442,7 @@ export function toQuestionReplaceInput(q: QuestionForm) {
   const geoPoll = !inQuiz && isGeoPollPreset(q);
   const debatePoll = !inQuiz && isDebatePollPreset(q);
   const scoringMode: "poll" | "quiz" =
-    q.type === "temperature"
+    q.type === "temperature" || q.type === "fact"
       ? "poll"
       : q.type === "ranking" && q.rankingKind === "jury"
         ? "poll"
@@ -497,42 +505,49 @@ export function toQuestionReplaceInput(q: QuestionForm) {
         ? {
             temperatureSubtitle: q.temperatureSubtitle?.trim() || null,
           }
-        : q.type === "single" || q.type === "multi"
-          ? inQuiz
-            ? {
-                debateBaselineQuestionId: null,
-                projectorDebateLayout: false,
-                debateSeriesId: null,
-                debateRoundIndex: null,
-                debateSeriesResultTitle: null,
-                geoPollDictionary: null,
-              }
-            : {
-                debateBaselineQuestionId: geoPoll
-                  ? null
-                  : q.debateBaselineQuestionId?.trim() || null,
-                projectorDebateLayout: geoPoll ? false : (q.projectorDebateLayout ?? false),
-                debateSeriesId: geoPoll ? null : q.debateSeriesId?.trim() || null,
-                debateRoundIndex: geoPoll
-                  ? null
-                  : q.debateRoundIndex != null && Number.isFinite(q.debateRoundIndex)
-                    ? Math.max(0, Math.trunc(q.debateRoundIndex))
+        : q.type === "fact"
+          ? {
+              factProjectorOrientation:
+                q.factProjectorOrientation === "horizontal" ? "horizontal" : "vertical",
+            }
+          : q.type === "single" || q.type === "multi"
+            ? inQuiz
+              ? {
+                  debateBaselineQuestionId: null,
+                  projectorDebateLayout: false,
+                  debateSeriesId: null,
+                  debateRoundIndex: null,
+                  debateSeriesResultTitle: null,
+                  geoPollDictionary: null,
+                }
+              : {
+                  debateBaselineQuestionId: geoPoll
+                    ? null
+                    : q.debateBaselineQuestionId?.trim() || null,
+                  projectorDebateLayout: geoPoll ? false : (q.projectorDebateLayout ?? false),
+                  debateSeriesId: geoPoll ? null : q.debateSeriesId?.trim() || null,
+                  debateRoundIndex: geoPoll
+                    ? null
+                    : q.debateRoundIndex != null && Number.isFinite(q.debateRoundIndex)
+                      ? Math.max(0, Math.trunc(q.debateRoundIndex))
+                      : null,
+                  debateSeriesResultTitle: geoPoll
+                    ? null
+                    : q.debateSeriesResultTitle?.trim() || null,
+                  geoPollDictionary: geoPoll
+                    ? (q.geoPollDictionary ?? GEO_POLL_DICTIONARY_WORLD_CITIES)
                     : null,
-                debateSeriesResultTitle: geoPoll ? null : q.debateSeriesResultTitle?.trim() || null,
-                geoPollDictionary: geoPoll
-                  ? (q.geoPollDictionary ?? GEO_POLL_DICTIONARY_WORLD_CITIES)
-                  : null,
-              }
-          : q.type === "tag_cloud"
-            ? {
-                tagCloudPlayerHint: q.tagCloudPlayerHint?.trim() || null,
-                ...(isEditorQuizMode(q)
-                  ? {
-                      rankingPointsByRank: tagCloudRankingPointsForSave(q),
-                    }
-                  : {}),
-              }
-            : {}),
+                }
+            : q.type === "tag_cloud"
+              ? {
+                  tagCloudPlayerHint: q.tagCloudPlayerHint?.trim() || null,
+                  ...(isEditorQuizMode(q)
+                    ? {
+                        rankingPointsByRank: tagCloudRankingPointsForSave(q),
+                      }
+                    : {}),
+                }
+              : {}),
     options,
   };
 }
@@ -812,6 +827,21 @@ export function validateQuestionFormEntry(q: QuestionForm, index: number): strin
     return null;
   }
 
+  if (q.type === "fact") {
+    if (q.subQuizId != null) {
+      return `Вопрос ${label}: факт недоступен в квизах.`;
+    }
+    if (q.options.length !== 2) {
+      return `Вопрос ${label}: для факта нужно ровно 2 варианта.`;
+    }
+    if (q.options.some((o) => !(q.useImages ? optionHasContent(o) : o.text.trim()))) {
+      return q.useImages
+        ? `Вопрос ${label}: у каждого варианта должен быть текст или картинка.`
+        : `Вопрос ${label}: у каждого варианта должен быть текст.`;
+    }
+    return null;
+  }
+
   if (q.options.length < 2) {
     return `Вопрос ${label}: нужно минимум 2 варианта ответа.`;
   }
@@ -937,7 +967,7 @@ export function mapLoadedRoomQuestions(
       isActive: q.isActive,
       adminDone: Boolean(q.adminDone),
       showVoteCount: false,
-      showQuestionTitle: true,
+      showQuestionTitle: q.type === "FACT" ? false : true,
       projectorShowFirstCorrect: q.projectorShowFirstCorrect ?? true,
       projectorFirstCorrectWinnersCount: Math.max(
         1,
@@ -955,6 +985,12 @@ export function mapLoadedRoomQuestions(
         q.type === "RANKING" ? q.rankingPlayerHint?.trim() || defaultRankingPlayerHint(kind) : "",
       tagCloudPlayerHint: q.type === "TAG_CLOUD" ? q.tagCloudPlayerHint?.trim() || "" : "",
       temperatureSubtitle: q.type === "TEMPERATURE" ? q.temperatureSubtitle?.trim() || "" : "",
+      factProjectorOrientation:
+        q.type === "FACT"
+          ? q.factProjectorOrientation === "horizontal"
+            ? "horizontal"
+            : "vertical"
+          : "vertical",
       debateBaselineQuestionId:
         q.type === "SINGLE" || q.type === "MULTI"
           ? q.debateBaselineQuestionId?.trim() || null
@@ -1043,6 +1079,13 @@ export function mergeServerQuestionsIntoForms(
       temperatureSubtitle:
         prev?.temperatureSubtitle ??
         (q.type === "TEMPERATURE" ? q.temperatureSubtitle?.trim() || "" : ""),
+      factProjectorOrientation:
+        prev?.factProjectorOrientation ??
+        (q.type === "FACT"
+          ? q.factProjectorOrientation === "horizontal"
+            ? "horizontal"
+            : "vertical"
+          : "vertical"),
       debateBaselineQuestionId:
         q.type === "SINGLE" || q.type === "MULTI"
           ? (prev?.debateBaselineQuestionId ?? q.debateBaselineQuestionId?.trim() ?? null)

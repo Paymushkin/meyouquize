@@ -382,4 +382,42 @@ describe("computeProjectorDerived", () => {
       2,
     );
   });
+
+  it("applies delta option overrides to fact question stats for projector scale", () => {
+    const derived = computeProjectorDerived({
+      ...initialProjectorSessionState,
+      questions: [
+        {
+          questionId: "fact-1",
+          text: "Это правда?",
+          type: "fact",
+          optionStats: [
+            { optionId: "reality", text: "Реальность", count: 10, isCorrect: false },
+            { optionId: "fake", text: "Фейк", count: 10, isCorrect: false },
+          ],
+        },
+      ],
+      view: {
+        ...DEFAULT_PUBLIC_VIEW_STATE,
+        mode: "question",
+        questionId: "fact-1",
+        tagCloudManualByQuestionId: {
+          "fact-1": {
+            hiddenTagTexts: [],
+            injectedTagWords: [],
+            tagCountOverrides: [],
+            optionVoteCountOverrides: [{ text: "reality", count: 23, mode: "delta" }],
+          },
+        },
+      },
+    });
+
+    expect(derived.selectedQuestion?.type).toBe("fact");
+    expect(
+      derived.selectedQuestion?.optionStats.find((row) => row.optionId === "reality")?.count,
+    ).toBe(33);
+    expect(
+      derived.selectedQuestion?.optionStats.find((row) => row.optionId === "fake")?.count,
+    ).toBe(10);
+  });
 });

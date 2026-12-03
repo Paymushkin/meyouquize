@@ -79,6 +79,8 @@ model Question {
   tagCloudPlayerHint String?
   /** Для TEMPERATURE: подзаголовок на проекторе над шкалой. */
   temperatureSubtitle String?
+  /** Для FACT: ориентация шкалы на проекторе (`vertical` | `horizontal`). */
+  factProjectorOrientation String?
   /** Для дебатов: id baseline-опроса «до» (финальный вопрос ссылается на него). */
   debateBaselineQuestionId String?
   debateBaselineQuestion   Question? @relation("DebateBaseline", fields: [debateBaselineQuestionId], references: [id], onDelete: SetNull)
@@ -324,6 +326,7 @@ enum QuestionType {
   TAG_CLOUD
   RANKING
   TEMPERATURE
+  FACT
 }
 
 enum QuizStatus {

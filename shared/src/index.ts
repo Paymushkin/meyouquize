@@ -106,7 +106,7 @@ export {
 } from "./speakerQuestionSessions.js";
 export type { SpeakerQuestionSessionGroup } from "./speakerQuestionSessions.js";
 
-export type QuestionType = "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+export type QuestionType = "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
 export type QuizStatus = "draft" | "live" | "finished";
 export const SPEAKER_TILE_ID = "speaker_tile";
 export const PROGRAM_TILE_ID = "program_tile";
@@ -2481,6 +2481,15 @@ export {
   TEMPERATURE_SCALE_MIN,
   TEMPERATURE_SCALE_MAX,
 } from "./temperatureVote.js";
+export {
+  FACT_OPTION_COUNT,
+  DEFAULT_FACT_OPTION_LABELS,
+  DEFAULT_FACT_PROJECTOR_ORIENTATION,
+  normalizeFactProjectorOrientation,
+  computeFactPrimaryPercent,
+  roundFactPercent,
+} from "./factVote.js";
+export type { FactProjectorOrientation } from "./factVote.js";
 export {
   formatVoteDistributionPercent,
   voteDistributionPercentWidth,

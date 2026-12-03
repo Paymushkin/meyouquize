@@ -158,7 +158,7 @@ export function QuestionPopupCard(props: QuestionPopupCardProps) {
                       {tagCloudHintRaw}
                     </Typography>
                   ) : null}
-                  {question.type !== "temperature" ? (
+                  {question.type !== "temperature" && question.type !== "fact" ? (
                     <Chip
                       label={getQuestionTypeLabel(question)}
                       size="small"

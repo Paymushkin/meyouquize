@@ -5,7 +5,7 @@ export type QuestionResult = {
   /** Для проектора: показывать блок «первые верно ответившие» (если включено глобально в комнате). */
   projectorShowFirstCorrect?: boolean;
   projectorFirstCorrectWinnersCount?: number;
-  type?: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type?: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   rankingProjectorMetric?: "avg_rank" | "avg_score" | "total_score";
   rankingKind?: "quiz" | "jury";
   temperatureValue?: number | null;

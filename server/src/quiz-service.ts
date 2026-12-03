@@ -2,6 +2,7 @@ import {
   applyQuestionResultManualDisplay,
   collectTagCloudQuizReferenceAliases,
   computeTemperatureWeightedAverage,
+  normalizeFactProjectorOrientation,
   expandTagCloudSubmitLines,
   findSpeakerSessionName,
   formatNetworkingGuestIdentity,
@@ -154,7 +155,7 @@ function isStoredAnswerValidForQuestion(
   const selected = parseSelectedIds(rawSelectedOptionIds);
   if (selected.length < 1) return false;
   const allowed = new Set(question.options.map((o) => o.id));
-  if (question.type === QuestionType.TEMPERATURE) {
+  if (question.type === QuestionType.TEMPERATURE || question.type === QuestionType.FACT) {
     return selected.length === 1 && allowed.has(selected[0]!);
   }
   if (question.type === QuestionType.RANKING) {
@@ -183,6 +184,7 @@ type QuestionDashboardRowBase = Prisma.QuestionGetPayload<{
     rankingKind: true;
     imageUrl: true;
     temperatureSubtitle: true;
+    factProjectorOrientation: true;
     debateBaselineQuestionId: true;
     projectorDebateLayout: true;
     debateSeriesId: true;
@@ -210,7 +212,7 @@ type QuestionDashboardRow = QuestionDashboardRowBase & {
 export type QuestionReplaceInput = {
   id?: string;
   text: string;
-  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   points: number;
   maxAnswers?: number;
   scoringMode?: "poll" | "quiz";
@@ -229,6 +231,8 @@ export type QuestionReplaceInput = {
   tagCloudPlayerHint?: string | null;
   /** Для TEMPERATURE: подзаголовок на проекторе над шкалой. */
   temperatureSubtitle?: string | null;
+  /** Для FACT: ориентация шкалы на проекторе. */
+  factProjectorOrientation?: "vertical" | "horizontal" | null;
   /** Для дебатов: id baseline-опроса «до». */
   debateBaselineQuestionId?: string | null;
   /** Side-by-side layout на проекторе для дебатов (от 2 вариантов). */
@@ -352,6 +356,8 @@ function inputTypeToPrisma(t: QuestionReplaceInput["type"]): QuestionType {
       return QuestionType.RANKING;
     case "temperature":
       return QuestionType.TEMPERATURE;
+    case "fact":
+      return QuestionType.FACT;
     default: {
       const _exhaustive: never = t;
       return _exhaustive;
@@ -361,7 +367,7 @@ function inputTypeToPrisma(t: QuestionReplaceInput["type"]): QuestionType {
 
 function prismaTypeToApi(
   t: QuestionType,
-): "single" | "multi" | "tag_cloud" | "ranking" | "temperature" {
+): "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact" {
   switch (t) {
     case QuestionType.SINGLE:
       return "single";
@@ -373,6 +379,8 @@ function prismaTypeToApi(
       return "ranking";
     case QuestionType.TEMPERATURE:
       return "temperature";
+    case QuestionType.FACT:
+      return "fact";
     default: {
       const _exhaustive: never = t;
       return _exhaustive;
@@ -394,7 +402,7 @@ function maxAnswersForReplaceQuestion(q: QuestionReplaceInput): number {
     return Math.min(5, optionCount, raw);
   }
   if (q.type === "ranking") return q.options.length;
-  if (q.type === "temperature") return 1;
+  if (q.type === "temperature" || q.type === "fact") return 1;
   return 1;
 }
 
@@ -411,7 +419,7 @@ function optionsCreateRows(questionId: string, options: QuestionReplaceInput["op
 }
 
 function toScoringMode(q: QuestionReplaceInput, subQuizId: string | null = null): ScoringMode {
-  if (q.type === "temperature") return ScoringMode.POLL;
+  if (q.type === "temperature" || q.type === "fact") return ScoringMode.POLL;
   if (q.type === "tag_cloud") {
     if (subQuizId != null) return ScoringMode.QUIZ;
     return q.scoringMode === "quiz" ? ScoringMode.QUIZ : ScoringMode.POLL;
@@ -454,6 +462,13 @@ function temperatureQuestionCreateData(q: QuestionReplaceInput) {
       q.temperatureSubtitle != null && q.temperatureSubtitle.trim() !== ""
         ? q.temperatureSubtitle.trim()
         : null,
+  };
+}
+
+function factQuestionCreateData(q: QuestionReplaceInput) {
+  if (q.type !== "fact") return { factProjectorOrientation: null };
+  return {
+    factProjectorOrientation: normalizeFactProjectorOrientation(q.factProjectorOrientation),
   };
 }
 
@@ -510,7 +525,7 @@ export async function createQuiz(input: {
   title: string;
   questions: Array<{
     text: string;
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     points: number;
     maxAnswers?: number;
     options: Array<{ text: string; isCorrect: boolean }>;
@@ -800,6 +815,7 @@ export async function replaceRoomContent(eventName: string, content: RoomContent
         ...rankingQuestionCreateData(q),
         ...tagCloudPlayerHintData(q),
         ...temperatureQuestionCreateData(q),
+        ...factQuestionCreateData(q),
         ...tagCloudQuestionCreateData(q),
         ...singlePollDebateQuestionData(q),
       };
@@ -983,7 +999,7 @@ export async function replaceQuizQuestions(
   eventName: string,
   questions: Array<{
     text: string;
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     points: number;
     maxAnswers?: number;
     options: Array<{ text: string; isCorrect: boolean }>;
@@ -1008,10 +1024,11 @@ export type PlayerVisibleResultTile = {
   questionId: string;
   text: string;
   imageUrl?: string;
-  type: "single" | "multi" | "ranking" | "temperature";
+  type: "single" | "multi" | "ranking" | "temperature" | "fact";
   rankingProjectorMetric?: "avg_rank" | "avg_score" | "total_score";
   temperatureValue?: number | null;
   temperatureSubtitle?: string | null;
+  factProjectorOrientation?: "vertical" | "horizontal";
   optionStats: Array<{
     optionId: string;
     /** Image-only варианты / ручные override могут прийти без текста. */
@@ -1289,6 +1306,7 @@ async function getPlayerVisibleResultsForQuiz(
           QuestionType.MULTI,
           QuestionType.RANKING,
           QuestionType.TEMPERATURE,
+          QuestionType.FACT,
         ],
       },
     },
@@ -1304,6 +1322,7 @@ async function getPlayerVisibleResultsForQuiz(
       rankingProjectorMetric: true,
       rankingKind: true,
       temperatureSubtitle: true,
+      factProjectorOrientation: true,
       geoPollDictionary: true,
       options: {
         select: {
@@ -1328,7 +1347,7 @@ async function getPlayerVisibleResultsForQuiz(
       (
         item,
       ): item is NonNullable<typeof item> & {
-        type: "single" | "multi" | "ranking" | "temperature";
+        type: "single" | "multi" | "ranking" | "temperature" | "fact";
       } => item.type !== "tag_cloud" && !item.geoPollDictionary,
     )
     .map((item) => ({
@@ -1340,10 +1359,13 @@ async function getPlayerVisibleResultsForQuiz(
           ? "ranking"
           : item.type === "temperature"
             ? "temperature"
-            : item.type,
+            : item.type === "fact"
+              ? "fact"
+              : item.type,
       rankingProjectorMetric: item.type === "ranking" ? item.rankingProjectorMetric : undefined,
       temperatureValue: item.type === "temperature" ? item.temperatureValue : undefined,
       temperatureSubtitle: item.type === "temperature" ? item.temperatureSubtitle : undefined,
+      factProjectorOrientation: item.type === "fact" ? item.factProjectorOrientation : undefined,
       optionStats: item.optionStats.map((row) => ({
         optionId: row.optionId,
         text: row.text,
@@ -1656,6 +1678,11 @@ function mapPerQuestion(questions: QuestionDashboardRow[]) {
         q.type === QuestionType.TEMPERATURE && q.temperatureSubtitle?.trim()
           ? q.temperatureSubtitle.trim()
           : undefined,
+      ...(q.type === QuestionType.FACT
+        ? {
+            factProjectorOrientation: normalizeFactProjectorOrientation(q.factProjectorOrientation),
+          }
+        : {}),
       debateBaselineQuestionId: q.debateBaselineQuestionId ?? undefined,
       projectorDebateLayout: q.projectorDebateLayout ?? false,
       debateSeriesId: q.debateSeriesId?.trim() || undefined,
@@ -1793,7 +1820,7 @@ export type SubQuizDetailedResults = {
     order: number;
     points: number;
     scoringMode: "poll" | "quiz";
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     isActive: boolean;
   }>;
   rows: Array<{
@@ -2016,6 +2043,7 @@ async function computeDashboardResults(quizId: string): Promise<DashboardResults
     rankingKind: true,
     imageUrl: true,
     temperatureSubtitle: true,
+    factProjectorOrientation: true,
     debateBaselineQuestionId: true,
     projectorDebateLayout: true,
     debateSeriesId: true,
@@ -2178,7 +2206,7 @@ export type PlayerSubQuizReportQuestionRow = {
   questionId: string;
   order: number;
   text: string;
-  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   scoringMode: "poll" | "quiz";
   points: number;
   scoreAwarded: number | null;
@@ -2214,7 +2242,8 @@ function participantHasAnswerForQuestion(
     type === QuestionType.SINGLE ||
     type === QuestionType.MULTI ||
     type === QuestionType.RANKING ||
-    type === QuestionType.TEMPERATURE
+    type === QuestionType.TEMPERATURE ||
+    type === QuestionType.FACT
   ) {
     return parseSelectedIds(ans.selectedOptionIds).length > 0;
   }
@@ -3340,9 +3369,13 @@ export async function submitAnswer(payload: {
     if (normalizedTags.length > Math.max(1, question.maxAnswers)) {
       throw new Error(`Too many tags: max ${question.maxAnswers}`);
     }
-  } else if (question.type === QuestionType.TEMPERATURE) {
+  } else if (question.type === QuestionType.TEMPERATURE || question.type === QuestionType.FACT) {
     if (selected.length !== 1) {
-      throw new Error("Temperature requires exactly one option");
+      throw new Error(
+        question.type === QuestionType.FACT
+          ? "Fact requires exactly one option"
+          : "Temperature requires exactly one option",
+      );
     }
   } else if (question.type === QuestionType.MULTI) {
     if (selected.length < 1) {
@@ -3372,7 +3405,7 @@ export async function submitAnswer(payload: {
     });
     isCorrect = evaluated.isCorrect;
     scoreAwarded = evaluated.scoreAwarded;
-  } else if (question.type === QuestionType.TEMPERATURE) {
+  } else if (question.type === QuestionType.TEMPERATURE || question.type === QuestionType.FACT) {
     isCorrect = false;
     scoreAwarded = 0;
   } else if (question.type !== QuestionType.TAG_CLOUD) {
@@ -3480,7 +3513,7 @@ export type StandaloneVoteAdminDetail = {
   question: {
     id: string;
     text: string;
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     rankingProjectorMetric?: "avg_rank" | "avg_score" | "total_score";
     rankingKind?: "quiz" | "jury";
   };

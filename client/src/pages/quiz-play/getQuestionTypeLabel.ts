@@ -10,6 +10,7 @@ export function getQuestionTypeLabel(question: ActiveQuestion): string {
     return maxAnswers < optionCount ? `До ${maxAnswers} ответов` : "Несколько ответов";
   }
   if (question.type === "temperature") return "Измерение температуры";
+  if (question.type === "fact") return "Факт";
   if (question.type === "ranking") return question.rankingKind === "jury" ? "Жюри" : "Ранжирование";
   return "Облако тегов";
 }

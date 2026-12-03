@@ -40,7 +40,7 @@ export type ProjectorQuestionResult = {
   subQuizId?: string | null;
   projectorShowFirstCorrect?: boolean;
   projectorFirstCorrectWinnersCount?: number;
-  type?: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  type?: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   /** Для ranking: что показывать по вариантам */
   rankingProjectorMetric?: "avg_rank" | "avg_score" | "total_score";
   /** Для ranking: жюри — без блока «первые верные» */
@@ -49,6 +49,8 @@ export type ProjectorQuestionResult = {
   temperatureValue?: number | null;
   /** Для temperature: подзаголовок над шкалой на проекторе */
   temperatureSubtitle?: string;
+  /** Для fact: ориентация шкалы на проекторе */
+  factProjectorOrientation?: "vertical" | "horizontal";
   /** Для дебатов: id baseline-опроса «до». */
   debateBaselineQuestionId?: string;
   /** Side-by-side layout на проекторе (дебаты, от 2 вариантов). */

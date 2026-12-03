@@ -26,7 +26,9 @@ import { socket } from "../socket";
 import { parseApiErrorMessage } from "../utils/apiError";
 import { isReservedAdminEventName } from "../features/admin/reservedAdminSegments";
 
-const TAG_CLOUD_MANUAL_DEBOUNCE_MS = 400;
+/** Как DASHBOARD_RESULTS_*: trailing после паузы + max-wait во всплеске +/−. */
+export const TAG_CLOUD_MANUAL_DEBOUNCE_MS = 220;
+export const TAG_CLOUD_MANUAL_MAX_WAIT_MS = 700;
 
 type Params = {
   eventName: string;
@@ -385,9 +387,22 @@ export function useAdminEventApi(params: Params) {
 
   const pendingManualRef = useRef<CloudManualStateByQuestion | null>(null);
   const manualDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const manualMaxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const manualPersistWaitersRef = useRef<Array<(ok: boolean) => void>>([]);
 
+  const clearManualPersistTimers = useCallback(() => {
+    if (manualDebounceTimerRef.current) {
+      clearTimeout(manualDebounceTimerRef.current);
+      manualDebounceTimerRef.current = null;
+    }
+    if (manualMaxWaitTimerRef.current) {
+      clearTimeout(manualMaxWaitTimerRef.current);
+      manualMaxWaitTimerRef.current = null;
+    }
+  }, []);
+
   const flushPendingTagCloudManual = useCallback(async (): Promise<boolean> => {
+    clearManualPersistTimers();
     const manual = pendingManualRef.current;
     pendingManualRef.current = null;
     if (!manual) {
@@ -401,7 +416,7 @@ export function useAdminEventApi(params: Params) {
     manualPersistWaitersRef.current = [];
     waiters.forEach((resolve) => resolve(ok));
     return ok;
-  }, [persistTagCloudManual]);
+  }, [clearManualPersistTimers, persistTagCloudManual]);
 
   const schedulePersistTagCloudManual = useCallback(
     (manual: CloudManualStateByQuestion): Promise<boolean> => {
@@ -416,6 +431,14 @@ export function useAdminEventApi(params: Params) {
           manualDebounceTimerRef.current = null;
           void flushPendingTagCloudManual();
         }, TAG_CLOUD_MANUAL_DEBOUNCE_MS);
+
+        // Непрерывные +/− иначе вечно сбрасывают trailing debounce — проектор «замирает».
+        if (!manualMaxWaitTimerRef.current) {
+          manualMaxWaitTimerRef.current = setTimeout(() => {
+            manualMaxWaitTimerRef.current = null;
+            void flushPendingTagCloudManual();
+          }, TAG_CLOUD_MANUAL_MAX_WAIT_MS);
+        }
       });
     },
     [flushPendingTagCloudManual],
@@ -423,15 +446,12 @@ export function useAdminEventApi(params: Params) {
 
   useEffect(() => {
     return () => {
-      if (manualDebounceTimerRef.current) {
-        clearTimeout(manualDebounceTimerRef.current);
-        manualDebounceTimerRef.current = null;
-      }
+      clearManualPersistTimers();
       if (pendingManualRef.current) {
         void flushPendingTagCloudManual();
       }
     };
-  }, [flushPendingTagCloudManual]);
+  }, [clearManualPersistTimers, flushPendingTagCloudManual]);
 
   return {
     authChecked,

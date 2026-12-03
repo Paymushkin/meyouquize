@@ -91,7 +91,7 @@ type PublicReportPayload = {
     text: string;
     subQuizId?: string | null;
     subQuizTitle?: string;
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     temperatureValue?: number | null;
     temperatureSubtitle?: string | null;
     optionStats: Array<{
@@ -110,7 +110,7 @@ type PublicReportPayload = {
     text: string;
     subQuizId?: string | null;
     subQuizTitle?: string;
-    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+    type: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
     temperatureValue?: number | null;
     temperatureSubtitle?: string | null;
     optionStats: Array<{

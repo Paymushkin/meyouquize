@@ -1,4 +1,4 @@
-import { DEFAULT_TEMPERATURE_OPTION_WEIGHTS } from "@meyouquize/shared";
+import { DEFAULT_FACT_OPTION_LABELS, DEFAULT_TEMPERATURE_OPTION_WEIGHTS } from "@meyouquize/shared";
 import {
   isEditorQuizMode,
   normalizeTagCloudQuestionPoints,
@@ -79,6 +79,24 @@ export function patchQuestionForm(
         weight: o.weight ?? DEFAULT_TEMPERATURE_OPTION_WEIGHTS[idx] ?? 50,
       }));
     }
+  } else if (patch.type === "fact") {
+    next.editorQuizMode = false;
+    next.showQuestionTitle = false;
+    next.factProjectorOrientation = next.factProjectorOrientation ?? "vertical";
+    next.options = [
+      {
+        text: next.options[0]?.text?.trim() || DEFAULT_FACT_OPTION_LABELS[0],
+        isCorrect: false,
+        imageUrl: next.options[0]?.imageUrl,
+        id: next.options[0]?.id,
+      },
+      {
+        text: next.options[1]?.text?.trim() || DEFAULT_FACT_OPTION_LABELS[1],
+        isCorrect: false,
+        imageUrl: next.options[1]?.imageUrl,
+        id: next.options[1]?.id,
+      },
+    ];
   }
   if (patch.type === "single" && isEditorQuizMode(next)) {
     let firstCorrect = next.options.findIndex((o) => o.isCorrect);

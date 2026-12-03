@@ -62,7 +62,7 @@ const questionSchema = z
     id: z.string().min(1).optional(),
     text: z.string(),
     imageUrl: optionalClientAssetUrlSchema,
-    type: z.enum(["single", "multi", "tag_cloud", "ranking", "temperature"]),
+    type: z.enum(["single", "multi", "tag_cloud", "ranking", "temperature", "fact"]),
     points: z.coerce.number().int().min(1).max(10_000).default(1),
     maxAnswers: z.coerce.number().int().min(1).max(5).optional(),
     scoringMode: z.enum(["poll", "quiz"]).optional(),
@@ -74,6 +74,7 @@ const questionSchema = z
     rankingPlayerHint: z.string().trim().max(300).nullable().optional(),
     tagCloudPlayerHint: z.string().trim().max(300).nullable().optional(),
     temperatureSubtitle: z.string().trim().max(300).nullable().optional(),
+    factProjectorOrientation: z.enum(["vertical", "horizontal"]).nullable().optional(),
     debateBaselineQuestionId: z.string().trim().min(1).max(80).nullable().optional(),
     projectorDebateLayout: z.boolean().optional(),
     debateSeriesId: z.string().trim().min(1).max(80).nullable().optional(),
@@ -206,6 +207,26 @@ const questionSchema = z
       }
       return;
     }
+    if (value.type === "fact") {
+      if (value.options.length !== 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Для факта нужно ровно два варианта",
+          path: ["options"],
+        });
+      }
+      for (let idx = 0; idx < value.options.length; idx += 1) {
+        const opt = value.options[idx]!;
+        if (!optionHasTextOrImage(opt.text, opt.imageUrl)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "У варианта должен быть текст или картинка",
+            path: ["options", idx, "text"],
+          });
+        }
+      }
+      return;
+    }
     for (let idx = 0; idx < value.options.length; idx += 1) {
       const opt = value.options[idx]!;
       if (!optionHasTextOrImage(opt.text, opt.imageUrl)) {
@@ -253,6 +274,13 @@ const subQuizBlockSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Измерение температуры недоступно в квизах",
+          path: ["questions", index, "type"],
+        });
+      }
+      if (question.type === "fact") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Факт недоступен в квизах",
           path: ["questions", index, "type"],
         });
       }

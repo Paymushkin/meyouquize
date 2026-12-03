@@ -22,7 +22,7 @@ type SubmitPayload = {
 type Params = {
   activeQuestionIdRef: MutableRefObject<string | null>;
   activeQuestionTypeRef: MutableRefObject<
-    "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | null
+    "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact" | null
   >;
   selectedRef: MutableRefObject<string[]>;
   rankOrderRef: MutableRefObject<string[]>;

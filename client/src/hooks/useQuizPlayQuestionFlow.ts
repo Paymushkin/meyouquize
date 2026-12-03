@@ -45,7 +45,7 @@ export function useQuizPlayQuestionFlow(params: Params) {
   const [dismissedQuestionId, setDismissedQuestionId] = useState<string | null>(null);
   const activeQuestionIdRef = useRef<string | null>(null);
   const activeQuestionTypeRef = useRef<
-    "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | null
+    "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact" | null
   >(null);
   const selectedRef = useRef<string[]>([]);
   const rankOrderRef = useRef<string[]>([]);
@@ -263,7 +263,11 @@ export function useQuizPlayQuestionFlow(params: Params) {
   const toggleOption = useCallback(
     (id: string) => {
       if (!nonQuizActiveQuestion) return;
-      if (nonQuizActiveQuestion.type === "single" || nonQuizActiveQuestion.type === "temperature") {
+      if (
+        nonQuizActiveQuestion.type === "single" ||
+        nonQuizActiveQuestion.type === "temperature" ||
+        nonQuizActiveQuestion.type === "fact"
+      ) {
         setSelected((prev) => (prev.includes(id) ? [] : [id]));
         return;
       }

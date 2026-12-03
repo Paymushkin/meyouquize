@@ -207,7 +207,7 @@ export function ProjectorQuestionSection(props: ProjectorQuestionSectionProps) {
         </Stack>
       ) : (
         <>
-          {!isTagCloudQuestion && (
+          {!isTagCloudQuestion && selectedQuestion.type !== "fact" && (
             <Stack spacing={1.5} sx={{ width: "100%" }}>
               {questionTitleBlock}
             </Stack>

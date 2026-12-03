@@ -12,7 +12,7 @@ import { IconButton, Stack, Tooltip } from "@mui/material";
 import type { MouseEvent } from "react";
 
 type Props = {
-  questionType: "single" | "multi" | "tag_cloud" | "ranking" | "temperature";
+  questionType: "single" | "multi" | "tag_cloud" | "ranking" | "temperature" | "fact";
   questionOnProjector: boolean;
   chartsOnProjector: boolean;
   winnersOnProjector: boolean;

@@ -15,7 +15,9 @@ import { animated, to, useTransition } from "@react-spring/web";
 import cloud from "d3-cloud";
 import {
   collectTagCloudQuizReferenceAliases,
+  computeFactPrimaryPercent,
   isGeoPollDictionary,
+  normalizeFactProjectorOrientation,
   normalizeTagComparable,
   optionText,
   optionTextTrimmed,
@@ -35,6 +37,7 @@ import {
 } from "../../features/quizPlay/voteOptionImages";
 import { ProjectorSideBySideContent } from "./ProjectorSideBySideContent";
 import { ProjectorOptionLabel } from "../quiz/ProjectorOptionLabel";
+import { ProjectorFactScale } from "./ProjectorFactScale";
 import { ProjectorTemperatureScale } from "./ProjectorTemperatureScale";
 import {
   buildDebateSideBySideRows,
@@ -414,8 +417,24 @@ export function QuestionChart(props: QuestionChartProps) {
     voteProgressBarColor,
   ]);
   const isTemperatureQuestion = question.type === "temperature";
+  const isFactQuestion = question.type === "fact";
+  const factScaleProps = useMemo(() => {
+    if (!isFactQuestion) return null;
+    const primary = question.optionStats[0];
+    const secondary = question.optionStats[1];
+    const primaryCount = primary?.count ?? 0;
+    const secondaryCount = secondary?.count ?? 0;
+    return {
+      orientation: normalizeFactProjectorOrientation(question.factProjectorOrientation),
+      primaryLabel: optionText(primary?.text),
+      secondaryLabel: optionText(secondary?.text),
+      primaryPercent: computeFactPrimaryPercent(primaryCount, secondaryCount),
+    };
+  }, [isFactQuestion, question.factProjectorOrientation, question.optionStats]);
   const isRegularVoteQuestion = question.type !== "tag_cloud";
-  const isOptionsRevealStage = isRegularVoteQuestion && questionRevealStage === "options";
+  /** Факт сразу показывает шкалу с подписями вариантов — без этапа «карточки ответов». */
+  const isOptionsRevealStage =
+    isRegularVoteQuestion && questionRevealStage === "options" && !isFactQuestion;
   const debateSideBySide = singlePollDebateSideBySideEligible({
     type: question.type,
     optionCount: question.optionStats.length,
@@ -800,6 +819,16 @@ export function QuestionChart(props: QuestionChartProps) {
             <ProjectorTemperatureScale
               subtitle={question.temperatureSubtitle?.trim() || undefined}
               temperatureValue={question.temperatureValue}
+              voteOptionTextColor={voteOptionTextColor}
+              voteProgressTrackColor={voteProgressTrackColor}
+              voteProgressBarColor={voteProgressBarColor}
+            />
+          ) : isFactQuestion && factScaleProps ? (
+            <ProjectorFactScale
+              orientation={factScaleProps.orientation}
+              primaryLabel={factScaleProps.primaryLabel}
+              secondaryLabel={factScaleProps.secondaryLabel}
+              primaryPercent={factScaleProps.primaryPercent}
               voteOptionTextColor={voteOptionTextColor}
               voteProgressTrackColor={voteProgressTrackColor}
               voteProgressBarColor={voteProgressBarColor}
