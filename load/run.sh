@@ -6,7 +6,7 @@ LOAD_DIR="${ROOT_DIR}/load"
 PROFILE_NAME="${1:-event-light-100}"
 PROFILE_FILE="${LOAD_DIR}/profiles/${PROFILE_NAME}.json"
 
-VALID_PROFILES="event-light-100 event-normal-300 event-peak-500 event-stress-700"
+VALID_PROFILES="event-light-100 event-normal-300 event-peak-500 event-peak-500-vote-only event-peak-800-vote-only event-peak-1400-vote-only event-stress-700"
 
 if [[ ! -f "${PROFILE_FILE}" ]]; then
   echo "Unknown profile: ${PROFILE_NAME}"
@@ -83,6 +83,9 @@ set +e
   QUIZ_ID="${QUIZ_ID:-}" \
   QUESTION_ID="${QUESTION_ID:-}" \
   OPTION_ID="${OPTION_ID:-}" \
+  HTTP_CONCURRENCY="${HTTP_CONCURRENCY:-}" \
+  SKIP_SPA_ASSETS="${SKIP_SPA_ASSETS:-}" \
+  META_CACHE_MS="${META_CACHE_MS:-}" \
   SUMMARY_OUT="${out_dir}/summary.json" \
   node scripts/event-load.mjs
 ) | tee "${out_dir}/event-load.log"

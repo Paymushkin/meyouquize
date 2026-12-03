@@ -169,8 +169,11 @@ export function buildAnswerPayloadFromQuestion(question) {
   const optionTexts = options.map((o) => o?.text).filter((text) => typeof text === "string");
   const qType = question?.type;
 
-  if (qType === "single") {
-    return { optionIds: optionIds.length > 0 ? [optionIds[0]] : [] };
+  if (qType === "single" || qType === "fact" || qType === "temperature") {
+    if (optionIds.length === 0) return { optionIds: [] };
+    // Факт/температура: равномерный выбор варианта (как в зале).
+    const pick = optionIds[Math.floor(Math.random() * optionIds.length)] ?? optionIds[0];
+    return { optionIds: [pick] };
   }
   if (qType === "multi") {
     const count = Math.max(1, Math.min(2, optionIds.length));

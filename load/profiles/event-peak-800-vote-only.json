@@ -1,0 +1,19 @@
+{
+  "target_duration_min": 1,
+  "player_count": 800,
+  "join_ramp_ms": 5000,
+  "join_ack_timeout_ms": 20000,
+  "join_fail_tolerance": 4,
+  "vote_window_ms": 15000,
+  "vote_distribution": "uniform",
+  "submit_timeout_ms": 15000,
+  "submit_fail_max_rate": 0.05,
+  "post_vote_pause_ms": 500,
+  "speaker_create_spread_ms": 0,
+  "speaker_react_spread_ms": 0,
+  "reaction_spread_ms": 0,
+  "hold_ms": 2000,
+  "speaker_create_ratio": 0,
+  "speaker_react_ratio": 0,
+  "reaction_ratio": 0
+}
