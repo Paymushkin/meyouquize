@@ -18,8 +18,8 @@ type ResolveParams = {
 };
 
 function resolveLanHost(params: ResolveParams): string {
-  const fromParams = params.lanHost?.trim() ?? "";
-  if (fromParams) return fromParams;
+  // Явная строка (в т.ч. "") отключает fallback на import.meta.env.LAN_HOST — как у override.
+  if (typeof params.lanHost === "string") return params.lanHost.trim();
   const fromEnv = (import.meta.env.LAN_HOST as string | undefined)?.trim() ?? "";
   return fromEnv;
 }
