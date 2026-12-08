@@ -77,9 +77,18 @@ type Params = {
   setBrandFontFamily: (value: string) => void;
   setBrandFontUrl: (value: string) => void;
   setBrandFontUrls: (value: string[]) => void;
+  setProjectorQuestionFontFamily: (value: string) => void;
+  setProjectorQuestionFontUrl: (value: string) => void;
+  setProjectorQuestionFontUrls: (value: string[]) => void;
   setBrandLogoUrl: (value: string) => void;
   setBrandPlayerBackgroundImageUrl: (value: string) => void;
+  setBrandPlayerBackgroundAnchor: (
+    value: import("@meyouquize/shared").BrandBackgroundAnchor,
+  ) => void;
   setBrandProjectorBackgroundImageUrl: (value: string) => void;
+  setBrandProjectorBackgroundAnchor: (
+    value: import("@meyouquize/shared").BrandBackgroundAnchor,
+  ) => void;
   setBrandBodyBackgroundColor: (value: string) => void;
   setBrandTheme: (value: import("@meyouquize/shared").BrandThemeId) => void;
   setAppliedEventThemeName?: (value: string | undefined) => void;
@@ -164,9 +173,14 @@ export function useAdminEventSocket<TQuestion extends QuestionFormPatchable>(
     setBrandFontFamily,
     setBrandFontUrl,
     setBrandFontUrls,
+    setProjectorQuestionFontFamily,
+    setProjectorQuestionFontUrl,
+    setProjectorQuestionFontUrls,
     setBrandLogoUrl,
     setBrandPlayerBackgroundImageUrl,
+    setBrandPlayerBackgroundAnchor,
     setBrandProjectorBackgroundImageUrl,
+    setBrandProjectorBackgroundAnchor,
     setBrandBodyBackgroundColor,
     setBrandTheme,
     setAppliedEventThemeName,
@@ -245,9 +259,14 @@ export function useAdminEventSocket<TQuestion extends QuestionFormPatchable>(
       setBrandFontFamily(nextBranding.brandFontFamily);
       setBrandFontUrl(nextBranding.brandFontUrl);
       setBrandFontUrls(view.brandFontUrls ?? []);
+      setProjectorQuestionFontFamily(view.projectorQuestionFontFamily);
+      setProjectorQuestionFontUrl(view.projectorQuestionFontUrl);
+      setProjectorQuestionFontUrls(view.projectorQuestionFontUrls ?? []);
       setBrandLogoUrl(nextBranding.brandLogoUrl);
       setBrandPlayerBackgroundImageUrl(nextBranding.brandPlayerBackgroundImageUrl);
+      setBrandPlayerBackgroundAnchor(nextBranding.brandPlayerBackgroundAnchor);
       setBrandProjectorBackgroundImageUrl(nextBranding.brandProjectorBackgroundImageUrl);
+      setBrandProjectorBackgroundAnchor(nextBranding.brandProjectorBackgroundAnchor);
       setBrandBodyBackgroundColor(nextBranding.brandBodyBackgroundColor);
       setBrandTheme(nextBranding.brandTheme);
       if (setAppliedEventThemeName) {
@@ -317,9 +336,14 @@ export function useAdminEventSocket<TQuestion extends QuestionFormPatchable>(
       setBrandFontFamily,
       setBrandFontUrl,
       setBrandFontUrls,
+      setProjectorQuestionFontFamily,
+      setProjectorQuestionFontUrl,
+      setProjectorQuestionFontUrls,
       setBrandLogoUrl,
       setBrandPlayerBackgroundImageUrl,
+      setBrandPlayerBackgroundAnchor,
       setBrandProjectorBackgroundImageUrl,
+      setBrandProjectorBackgroundAnchor,
       setBrandBodyBackgroundColor,
       setBrandTheme,
       setAppliedEventThemeName,

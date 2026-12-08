@@ -18,6 +18,14 @@ describe("buildBrandBackground", () => {
     expect(style.backgroundPosition).toBe("center, center bottom");
   });
 
+  it("anchors image to top", () => {
+    const style = buildBrandBackground({
+      backgroundImageUrl: "/event-bg.png",
+      backgroundAnchor: "top",
+    });
+    expect(style.backgroundPosition).toBe("center, center top");
+  });
+
   it("supports fixed attachment with image", () => {
     const style = buildBrandBackground({
       backgroundImageUrl: "/bg.png",

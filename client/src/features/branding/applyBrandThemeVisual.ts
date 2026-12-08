@@ -1,5 +1,6 @@
 import {
   getBrandThemeVisualPatch,
+  type BrandBackgroundAnchor,
   type BrandThemeId,
   type BrandThemeVisualState,
 } from "@meyouquize/shared";
@@ -24,7 +25,9 @@ export type BrandThemeVisualSetters = {
   setBrandFontUrl: (value: string) => void;
   setBrandLogoUrl: (value: string) => void;
   setBrandPlayerBackgroundImageUrl: (value: string) => void;
+  setBrandPlayerBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   setBrandProjectorBackgroundImageUrl: (value: string) => void;
+  setBrandProjectorBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   setBrandBodyBackgroundColor: (value: string) => void;
   setSpeakerTileBackgroundColor: (value: string) => void;
   setSpeakerTileTextColor: (value: string) => void;
@@ -59,7 +62,9 @@ export function applyBrandThemeVisualSetters(
   setters.setBrandFontUrl(visual.brandFontUrl);
   setters.setBrandLogoUrl(visual.brandLogoUrl);
   setters.setBrandPlayerBackgroundImageUrl(visual.brandPlayerBackgroundImageUrl);
+  setters.setBrandPlayerBackgroundAnchor(visual.brandPlayerBackgroundAnchor);
   setters.setBrandProjectorBackgroundImageUrl(visual.brandProjectorBackgroundImageUrl);
+  setters.setBrandProjectorBackgroundAnchor(visual.brandProjectorBackgroundAnchor);
   setters.setBrandBodyBackgroundColor(visual.brandBodyBackgroundColor);
   setters.setSpeakerTileBackgroundColor(visual.speakerTileBackgroundColor);
   setters.setSpeakerTileTextColor(visual.speakerTileTextColor);

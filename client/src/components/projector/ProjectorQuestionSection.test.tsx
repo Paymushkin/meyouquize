@@ -2,12 +2,16 @@
 
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { DEFAULT_PUBLIC_VIEW_STATE } from "@meyouquize/shared";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import type { ProjectorQuestionResult } from "../../types/projectorDashboard";
 import { formatDebateSeriesRoundLabel, ProjectorQuestionSection } from "./ProjectorQuestionSection";
 
 const theme = createTheme();
+
+afterEach(() => {
+  cleanup();
+});
 
 const cumulativeQuestion: ProjectorQuestionResult = {
   questionId: "r0",

@@ -431,6 +431,20 @@ export type RandomizerHistoryEntry = {
   mode: RandomizerMode;
 };
 
+/** Вертикальный якорь фоновой картинки при background-size: cover. */
+export type BrandBackgroundAnchor = "top" | "center" | "bottom";
+export const BRAND_BACKGROUND_ANCHORS = ["top", "center", "bottom"] as const;
+/** Исторически фон игрока прижимался вниз. */
+export const DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR: BrandBackgroundAnchor = "bottom";
+export const DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR: BrandBackgroundAnchor = "center";
+
+export function sanitizeBrandBackgroundAnchor(
+  value: unknown,
+  fallback: BrandBackgroundAnchor,
+): BrandBackgroundAnchor {
+  return value === "top" || value === "center" || value === "bottom" ? value : fallback;
+}
+
 export interface PublicViewState {
   mode: PublicViewMode;
   questionId?: string;
@@ -744,12 +758,23 @@ export interface PublicViewState {
   brandFontUrl: string;
   /** Бренд: все URL начертаний выбранного семейства (снимок). */
   brandFontUrls?: string[];
+  /**
+   * Шрифт заголовка вопроса на проекторе.
+   * Пустая строка = как brandFontFamily.
+   */
+  projectorQuestionFontFamily: string;
+  projectorQuestionFontUrl: string;
+  projectorQuestionFontUrls?: string[];
   /** Бренд: URL логотипа */
   brandLogoUrl: string;
   /** Бренд: URL фона интерфейса игрока */
   brandPlayerBackgroundImageUrl: string;
+  /** Бренд: вертикальный якорь фона игрока (cover). */
+  brandPlayerBackgroundAnchor: BrandBackgroundAnchor;
   /** Бренд: URL фона проектора */
   brandProjectorBackgroundImageUrl: string;
+  /** Бренд: вертикальный якорь фона проектора (cover). */
+  brandProjectorBackgroundAnchor: BrandBackgroundAnchor;
   /** Бренд: цвет фона body (внешняя область страницы игрока) */
   brandBodyBackgroundColor: string;
   /** Пресет оформления: стандартный или MeYOU (как demo, только визуал). */
@@ -1031,9 +1056,13 @@ export const DEFAULT_PUBLIC_VIEW_STATE: PublicViewState = {
   brandInputTextColor: "#ffffff",
   brandFontFamily: "Jost, Arial, sans-serif",
   brandFontUrl: "",
+  projectorQuestionFontFamily: "",
+  projectorQuestionFontUrl: "",
   brandLogoUrl: "",
   brandPlayerBackgroundImageUrl: "",
+  brandPlayerBackgroundAnchor: DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
   brandProjectorBackgroundImageUrl: "",
+  brandProjectorBackgroundAnchor: DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR,
   brandBodyBackgroundColor: "#000000",
   brandTheme: "default",
 };
@@ -1296,6 +1325,12 @@ function sanitizeBrandFontFamily(value: string | undefined, fallback: string): s
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim().slice(0, 200);
   return trimmed.length > 0 ? trimmed : fallback;
+}
+
+/** Пустая строка допустима (наследование brandFontFamily на проекторе). */
+function sanitizeOptionalBrandFontFamily(value: string | undefined): string {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, 200);
 }
 
 function sanitizeBrandUrl(value: string | undefined): string {
@@ -2281,12 +2316,51 @@ export function normalizePublicViewState(
       const primary = sanitizeBrandUrl(value?.brandFontUrl ?? base.brandFontUrl);
       return isMediaBrandFontUrl(primary) ? [primary] : [];
     })(),
+    projectorQuestionFontFamily: sanitizeOptionalBrandFontFamily(
+      value?.projectorQuestionFontFamily ?? base.projectorQuestionFontFamily,
+    ),
+    projectorQuestionFontUrl: (() => {
+      const family = sanitizeOptionalBrandFontFamily(
+        value?.projectorQuestionFontFamily ?? base.projectorQuestionFontFamily,
+      );
+      if (!family || isBuiltinBrandFontFamily(family)) return "";
+      const url = sanitizeBrandUrl(
+        value?.projectorQuestionFontUrl ?? base.projectorQuestionFontUrl,
+      );
+      if (isMediaBrandFontUrl(url)) return url;
+      return "";
+    })(),
+    projectorQuestionFontUrls: (() => {
+      const family = sanitizeOptionalBrandFontFamily(
+        value?.projectorQuestionFontFamily ?? base.projectorQuestionFontFamily,
+      );
+      if (!family || isBuiltinBrandFontFamily(family)) return [];
+      const fromPatch = filterMediaBrandFontUrls(
+        sanitizeBrandFontUrls(
+          value?.projectorQuestionFontUrls,
+          base.projectorQuestionFontUrls ?? [],
+        ),
+      );
+      if (fromPatch.length > 0) return fromPatch;
+      const primary = sanitizeBrandUrl(
+        value?.projectorQuestionFontUrl ?? base.projectorQuestionFontUrl,
+      );
+      return isMediaBrandFontUrl(primary) ? [primary] : [];
+    })(),
     brandLogoUrl: sanitizeBrandUrl(value?.brandLogoUrl),
     brandPlayerBackgroundImageUrl: sanitizeBrandUrl(
       value?.brandPlayerBackgroundImageUrl ?? value?.brandBackgroundImageUrl,
     ),
+    brandPlayerBackgroundAnchor: sanitizeBrandBackgroundAnchor(
+      value?.brandPlayerBackgroundAnchor,
+      base.brandPlayerBackgroundAnchor,
+    ),
     brandProjectorBackgroundImageUrl: sanitizeBrandUrl(
       value?.brandProjectorBackgroundImageUrl ?? value?.brandBackgroundImageUrl,
+    ),
+    brandProjectorBackgroundAnchor: sanitizeBrandBackgroundAnchor(
+      value?.brandProjectorBackgroundAnchor,
+      base.brandProjectorBackgroundAnchor,
     ),
     brandBodyBackgroundColor: sanitizeHex6(
       value?.brandBodyBackgroundColor,

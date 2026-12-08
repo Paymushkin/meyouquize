@@ -173,7 +173,9 @@ export type QuizState = {
   brandFontUrls?: string[];
   brandLogoUrl?: string;
   brandPlayerBackgroundImageUrl?: string;
+  brandPlayerBackgroundAnchor?: import("@meyouquize/shared").BrandBackgroundAnchor;
   brandProjectorBackgroundImageUrl?: string;
+  brandProjectorBackgroundAnchor?: import("@meyouquize/shared").BrandBackgroundAnchor;
   brandBodyBackgroundColor?: string;
   networkingProfileBackgroundColor?: string;
   networkingProfileTextColor?: string;

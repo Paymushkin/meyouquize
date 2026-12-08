@@ -281,6 +281,12 @@ export function ResultsPage() {
   const brandFontUrls = (view.brandFontUrls ?? [])
     .map((url) => resolveClientAssetUrl(url))
     .filter((url): url is string => Boolean(url));
+  const projectorQuestionFontUrl = view.projectorQuestionFontUrl?.trim()
+    ? resolveClientAssetUrl(view.projectorQuestionFontUrl)
+    : undefined;
+  const projectorQuestionFontUrls = (view.projectorQuestionFontUrls ?? [])
+    .map((url) => resolveClientAssetUrl(url))
+    .filter((url): url is string => Boolean(url));
   const brandLogoUrl = view.brandLogoUrl?.trim()
     ? resolveClientAssetUrl(view.brandLogoUrl)
     : undefined;
@@ -288,6 +294,11 @@ export function ResultsPage() {
     view.brandFontFamily,
     brandFontUrl,
     brandFontUrls.length > 0 ? brandFontUrls : undefined,
+  );
+  useBrandFont(
+    view.projectorQuestionFontFamily,
+    projectorQuestionFontUrl,
+    projectorQuestionFontUrls.length > 0 ? projectorQuestionFontUrls : undefined,
   );
   useEventFavicon(brandLogoUrl);
   const screenSpeakerQuestions = (speakerQuestions?.items ?? [])
@@ -324,6 +335,7 @@ export function ResultsPage() {
       <ProjectorViewportBackground
         backgroundColor={geoPollProjectorBackground.backgroundColor}
         backgroundImageUrl={geoPollProjectorBackground.backgroundImageUrl}
+        backgroundAnchor={view.brandProjectorBackgroundAnchor}
         contentZoom={view.projectorBrowserZoom}
       />
       {showJoinQrOverlay && joinQrOverlayDataUrl ? (
@@ -351,10 +363,15 @@ export function ResultsPage() {
           backgroundColor: "transparent",
           backgroundImage: "none",
           fontFamily: view.brandFontFamily,
-          "& .MuiTypography-root, & .MuiButton-root, & .MuiChip-root, & .MuiInputBase-root, & .MuiFormLabel-root":
+          // Не трогаем заголовок вопроса: у него свой шрифт (projectorQuestionFontFamily).
+          "& .MuiTypography-root:not(.mq-projector-question-title), & .MuiButton-root, & .MuiChip-root, & .MuiInputBase-root, & .MuiFormLabel-root":
             {
               fontFamily: view.brandFontFamily,
             },
+          "& .mq-projector-question-title": {
+            fontFamily:
+              view.projectorQuestionFontFamily?.trim() || view.brandFontFamily || undefined,
+          },
           ...(showEventTitleScreen
             ? {
                 display: "flex",
@@ -489,7 +506,7 @@ export function ResultsPage() {
                 voteOptionTextColor={view.voteOptionTextColor}
                 voteProgressTrackColor={view.voteProgressTrackColor}
                 voteProgressBarColor={view.voteProgressBarColor}
-                brandFontFamily={view.brandFontFamily}
+                brandFontFamily={view.projectorQuestionFontFamily?.trim() || view.brandFontFamily}
               />
             </Box>
           )}

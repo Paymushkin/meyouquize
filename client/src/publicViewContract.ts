@@ -73,9 +73,13 @@ type BrandingKeys =
   | "brandInputTextColor"
   | "brandFontFamily"
   | "brandFontUrl"
+  | "projectorQuestionFontFamily"
+  | "projectorQuestionFontUrl"
   | "brandLogoUrl"
   | "brandPlayerBackgroundImageUrl"
+  | "brandPlayerBackgroundAnchor"
   | "brandProjectorBackgroundImageUrl"
+  | "brandProjectorBackgroundAnchor"
   | "brandBodyBackgroundColor"
   | "projectorJoinQrVisible"
   | "projectorBrowserZoom"
@@ -215,9 +219,13 @@ export function toBrandingState(payload: Partial<PublicViewPayload>): BrandingSt
     brandInputTextColor: view.brandInputTextColor,
     brandFontFamily: view.brandFontFamily,
     brandFontUrl: view.brandFontUrl,
+    projectorQuestionFontFamily: view.projectorQuestionFontFamily,
+    projectorQuestionFontUrl: view.projectorQuestionFontUrl,
     brandLogoUrl: view.brandLogoUrl,
     brandPlayerBackgroundImageUrl: view.brandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor: view.brandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl: view.brandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor: view.brandProjectorBackgroundAnchor,
     brandBodyBackgroundColor: view.brandBodyBackgroundColor,
     brandTheme: sanitizeBrandThemeId(view.brandTheme),
     projectorJoinQrVisible: view.projectorJoinQrVisible,

@@ -81,6 +81,7 @@ type QuizPlayContainerSxParams = {
   joined?: boolean;
   backgroundColor?: string;
   backgroundImageUrl?: string;
+  backgroundAnchor?: import("@meyouquize/shared").BrandBackgroundAnchor;
 };
 
 export function buildQuizPlayContainerSx(params: QuizPlayContainerSxParams): SxProps<Theme> {
@@ -90,13 +91,14 @@ export function buildQuizPlayContainerSx(params: QuizPlayContainerSxParams): SxP
     joined = false,
     backgroundColor,
     backgroundImageUrl,
+    backgroundAnchor = "bottom",
   } = params;
   // Join и post-join: скролл страницы в контейнере; фон — отдельный fixed-слой.
   const allowPageScroll = joined || isJoinScreen;
   const normalizedImageUrl = backgroundImageUrl?.trim() ?? "";
   const brandBg = buildBrandBackground({
     backgroundImageUrl: normalizedImageUrl || undefined,
-    backgroundAnchor: "bottom",
+    backgroundAnchor,
     backgroundAttachment: allowPageScroll ? "fixed" : "scroll",
   });
   return {

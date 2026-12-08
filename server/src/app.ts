@@ -1266,6 +1266,7 @@ export function buildApp() {
       playerVoteOptionTextColor: view.playerVoteOptionTextColor,
       playerVoteProgressBarColor: view.playerVoteProgressBarColor,
       brandPlayerBackgroundImageUrl: view.brandPlayerBackgroundImageUrl,
+      brandPlayerBackgroundAnchor: view.brandPlayerBackgroundAnchor,
       brandBodyBackgroundColor: view.brandBodyBackgroundColor,
       brandLogoUrl: view.brandLogoUrl,
       brandFontFamily: view.brandFontFamily,

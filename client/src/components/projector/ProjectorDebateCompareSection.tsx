@@ -73,7 +73,12 @@ export function ProjectorDebateCompareSection(props: ProjectorDebateCompareSecti
             maxHeight: { xs: "38vh", md: "52vh" },
           }}
         >
-          <Typography variant="h3" align="left" sx={{ ...questionTitleTypographySx, mb: 0 }}>
+          <Typography
+            className="mq-projector-question-title"
+            variant="h3"
+            align="left"
+            sx={{ ...questionTitleTypographySx, mb: 0 }}
+          >
             {questionText}
           </Typography>
         </ProjectorSideBySideContent>

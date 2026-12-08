@@ -103,14 +103,26 @@ type Props = {
   setBrandFontFamily: (value: string) => void;
   setBrandFontUrl: (value: string) => void;
   setBrandFontUrls: (value: string[]) => void;
+  projectorQuestionFontFamily: string;
+  setProjectorQuestionFontFamily: (value: string) => void;
+  setProjectorQuestionFontUrl: (value: string) => void;
+  setProjectorQuestionFontUrls: (value: string[]) => void;
   availableFonts: Array<{ id: string; family: string; url: string; kind: "static" | "variable" }>;
   onUploadMediaError: (message: string) => void;
   brandLogoUrl: string;
   setBrandLogoUrl: (value: string) => void;
   brandPlayerBackgroundImageUrl: string;
   setBrandPlayerBackgroundImageUrl: (value: string) => void;
+  brandPlayerBackgroundAnchor: import("@meyouquize/shared").BrandBackgroundAnchor;
+  setBrandPlayerBackgroundAnchor: (
+    value: import("@meyouquize/shared").BrandBackgroundAnchor,
+  ) => void;
   brandProjectorBackgroundImageUrl: string;
   setBrandProjectorBackgroundImageUrl: (value: string) => void;
+  brandProjectorBackgroundAnchor: import("@meyouquize/shared").BrandBackgroundAnchor;
+  setBrandProjectorBackgroundAnchor: (
+    value: import("@meyouquize/shared").BrandBackgroundAnchor,
+  ) => void;
   onUploadMedia: (file: File) => Promise<string>;
   emitBrandingPatch: (patch: PublicViewSetPatch) => void;
   eventThemeApplyProps?: {
@@ -210,14 +222,22 @@ export function AdminBrandingSection(props: Props) {
     setBrandFontFamily,
     setBrandFontUrl,
     setBrandFontUrls,
+    projectorQuestionFontFamily,
+    setProjectorQuestionFontFamily,
+    setProjectorQuestionFontUrl,
+    setProjectorQuestionFontUrls,
     availableFonts,
     onUploadMediaError,
     brandLogoUrl,
     setBrandLogoUrl,
     brandPlayerBackgroundImageUrl,
     setBrandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
+    setBrandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl,
     setBrandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor,
+    setBrandProjectorBackgroundAnchor,
     onUploadMedia,
     emitBrandingPatch,
     eventThemeApplyProps,
@@ -333,6 +353,10 @@ export function AdminBrandingSection(props: Props) {
             setBrandFontFamily={setBrandFontFamily}
             setBrandFontUrl={setBrandFontUrl}
             setBrandFontUrls={setBrandFontUrls}
+            projectorQuestionFontFamily={projectorQuestionFontFamily}
+            setProjectorQuestionFontFamily={setProjectorQuestionFontFamily}
+            setProjectorQuestionFontUrl={setProjectorQuestionFontUrl}
+            setProjectorQuestionFontUrls={setProjectorQuestionFontUrls}
             availableFonts={availableFonts}
             emitPatch={emitBrandingPatch}
           />
@@ -352,8 +376,12 @@ export function AdminBrandingSection(props: Props) {
             setBrandLogoUrl={setBrandLogoUrl}
             brandPlayerBackgroundImageUrl={brandPlayerBackgroundImageUrl}
             setBrandPlayerBackgroundImageUrl={setBrandPlayerBackgroundImageUrl}
+            brandPlayerBackgroundAnchor={brandPlayerBackgroundAnchor}
+            setBrandPlayerBackgroundAnchor={setBrandPlayerBackgroundAnchor}
             brandProjectorBackgroundImageUrl={brandProjectorBackgroundImageUrl}
             setBrandProjectorBackgroundImageUrl={setBrandProjectorBackgroundImageUrl}
+            brandProjectorBackgroundAnchor={brandProjectorBackgroundAnchor}
+            setBrandProjectorBackgroundAnchor={setBrandProjectorBackgroundAnchor}
             onUploadMedia={onUploadMedia}
             onUploadFontError={onUploadMediaError}
             emitPatch={emitBrandingPatch}

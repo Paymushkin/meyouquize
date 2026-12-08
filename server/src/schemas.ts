@@ -920,9 +920,14 @@ export const setPublicViewSchema = z.object({
   brandFontFamily: z.string().trim().max(200).optional(),
   brandFontUrl: optionalClientAssetUrlSchema,
   brandFontUrls: z.array(optionalClientAssetUrlSchema).max(30).optional(),
+  projectorQuestionFontFamily: z.string().trim().max(200).optional(),
+  projectorQuestionFontUrl: optionalClientAssetUrlSchema,
+  projectorQuestionFontUrls: z.array(optionalClientAssetUrlSchema).max(30).optional(),
   brandLogoUrl: optionalClientAssetUrlSchema,
   brandPlayerBackgroundImageUrl: optionalClientAssetUrlSchema,
+  brandPlayerBackgroundAnchor: z.enum(["top", "center", "bottom"]).optional(),
   brandProjectorBackgroundImageUrl: optionalClientAssetUrlSchema,
+  brandProjectorBackgroundAnchor: z.enum(["top", "center", "bottom"]).optional(),
   brandBodyBackgroundColor: z
     .string()
     .regex(/^#([0-9a-fA-F]{6})$/)

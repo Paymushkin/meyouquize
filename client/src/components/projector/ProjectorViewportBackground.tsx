@@ -6,6 +6,7 @@ import { buildBrandBackground } from "../../features/branding/brandVisual";
 type ProjectorViewportBackgroundProps = {
   backgroundColor: string;
   backgroundImageUrl?: string;
+  backgroundAnchor?: import("@meyouquize/shared").BrandBackgroundAnchor;
   /** CSS zoom на body (имитация Ctrl+/−). Фон компенсирует масштаб и остаётся на весь экран. */
   contentZoom?: number;
 };
@@ -17,13 +18,18 @@ type ProjectorViewportBackgroundProps = {
 export function ProjectorViewportBackground({
   backgroundColor,
   backgroundImageUrl,
+  backgroundAnchor = "center",
   contentZoom = 1,
 }: ProjectorViewportBackgroundProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const normalizedImageUrl = backgroundImageUrl?.trim() ?? "";
   const brandBg = useMemo(
-    () => buildBrandBackground({ backgroundImageUrl: normalizedImageUrl || undefined }),
-    [normalizedImageUrl],
+    () =>
+      buildBrandBackground({
+        backgroundImageUrl: normalizedImageUrl || undefined,
+        backgroundAnchor,
+      }),
+    [backgroundAnchor, normalizedImageUrl],
   );
 
   useEffect(() => {

@@ -46,9 +46,14 @@ export type EventThemeBranding = {
   brandFontFamily: string;
   brandFontUrl: string;
   brandFontUrls?: string[];
+  projectorQuestionFontFamily: string;
+  projectorQuestionFontUrl: string;
+  projectorQuestionFontUrls?: string[];
   brandLogoUrl: string;
   brandPlayerBackgroundImageUrl: string;
+  brandPlayerBackgroundAnchor: "top" | "center" | "bottom";
   brandProjectorBackgroundImageUrl: string;
+  brandProjectorBackgroundAnchor: "top" | "center" | "bottom";
   brandBodyBackgroundColor: string;
   brandTheme: BrandThemeId;
   projectorJoinQrVisible: boolean;
@@ -118,9 +123,26 @@ export function pickEventThemeBrandingFromPublicView(view: unknown): EventThemeB
     brandFontUrls: Array.isArray(value.brandFontUrls)
       ? value.brandFontUrls.filter((item): item is string => typeof item === "string")
       : [],
+    projectorQuestionFontFamily: String(value.projectorQuestionFontFamily ?? ""),
+    projectorQuestionFontUrl: String(value.projectorQuestionFontUrl ?? ""),
+    projectorQuestionFontUrls: Array.isArray(value.projectorQuestionFontUrls)
+      ? value.projectorQuestionFontUrls.filter((item): item is string => typeof item === "string")
+      : [],
     brandLogoUrl: String(value.brandLogoUrl ?? ""),
     brandPlayerBackgroundImageUrl: String(value.brandPlayerBackgroundImageUrl ?? ""),
+    brandPlayerBackgroundAnchor:
+      value.brandPlayerBackgroundAnchor === "top" ||
+      value.brandPlayerBackgroundAnchor === "center" ||
+      value.brandPlayerBackgroundAnchor === "bottom"
+        ? value.brandPlayerBackgroundAnchor
+        : "bottom",
     brandProjectorBackgroundImageUrl: String(value.brandProjectorBackgroundImageUrl ?? ""),
+    brandProjectorBackgroundAnchor:
+      value.brandProjectorBackgroundAnchor === "top" ||
+      value.brandProjectorBackgroundAnchor === "center" ||
+      value.brandProjectorBackgroundAnchor === "bottom"
+        ? value.brandProjectorBackgroundAnchor
+        : "center",
     brandBodyBackgroundColor: String(value.brandBodyBackgroundColor ?? ""),
     brandTheme: value.brandTheme === "meyou" ? "meyou" : "default",
     projectorJoinQrVisible: Boolean(value.projectorJoinQrVisible),

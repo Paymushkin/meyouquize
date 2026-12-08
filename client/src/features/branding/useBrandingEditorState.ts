@@ -1,5 +1,11 @@
-import type { BrandThemeId, GeoPollRegionHeatScale } from "@meyouquize/shared";
+import type {
+  BrandBackgroundAnchor,
+  BrandThemeId,
+  GeoPollRegionHeatScale,
+} from "@meyouquize/shared";
 import {
+  DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+  DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR,
   DEFAULT_GEO_POLL_REGION_HEAT_SCALE,
   DEFAULT_PROJECTOR_BROWSER_ZOOM,
   DEFAULT_PROJECTOR_CONTENT_MAX_WIDTH_PX,
@@ -82,9 +88,16 @@ export function useBrandingEditorState() {
   const [brandFontFamily, setBrandFontFamily] = useState("Jost, Arial, sans-serif");
   const [brandFontUrl, setBrandFontUrl] = useState("");
   const [brandFontUrls, setBrandFontUrls] = useState<string[]>([]);
+  const [projectorQuestionFontFamily, setProjectorQuestionFontFamily] = useState("");
+  const [projectorQuestionFontUrl, setProjectorQuestionFontUrl] = useState("");
+  const [projectorQuestionFontUrls, setProjectorQuestionFontUrls] = useState<string[]>([]);
   const [brandLogoUrl, setBrandLogoUrl] = useState("");
   const [brandPlayerBackgroundImageUrl, setBrandPlayerBackgroundImageUrl] = useState("");
+  const [brandPlayerBackgroundAnchor, setBrandPlayerBackgroundAnchor] =
+    useState<BrandBackgroundAnchor>(DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR);
   const [brandProjectorBackgroundImageUrl, setBrandProjectorBackgroundImageUrl] = useState("");
+  const [brandProjectorBackgroundAnchor, setBrandProjectorBackgroundAnchor] =
+    useState<BrandBackgroundAnchor>(DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR);
   const [brandBodyBackgroundColor, setBrandBodyBackgroundColor] = useState("#000000");
   const [brandTheme, setBrandTheme] = useState<BrandThemeId>("default");
   const [projectorJoinQrVisible, setProjectorJoinQrVisible] = useState(
@@ -152,9 +165,14 @@ export function useBrandingEditorState() {
     setBrandFontFamily,
     setBrandFontUrl,
     setBrandFontUrls,
+    setProjectorQuestionFontFamily,
+    setProjectorQuestionFontUrl,
+    setProjectorQuestionFontUrls,
     setBrandLogoUrl,
     setBrandPlayerBackgroundImageUrl,
+    setBrandPlayerBackgroundAnchor,
     setBrandProjectorBackgroundImageUrl,
+    setBrandProjectorBackgroundAnchor,
     setBrandBodyBackgroundColor,
     setBrandTheme,
   });
@@ -195,9 +213,14 @@ export function useBrandingEditorState() {
     setBrandFontFamily,
     setBrandFontUrl,
     setBrandFontUrls,
+    setProjectorQuestionFontFamily,
+    setProjectorQuestionFontUrl,
+    setProjectorQuestionFontUrls,
     setBrandLogoUrl,
     setBrandPlayerBackgroundImageUrl,
+    setBrandPlayerBackgroundAnchor,
     setBrandProjectorBackgroundImageUrl,
+    setBrandProjectorBackgroundAnchor,
     setBrandBodyBackgroundColor,
     setBrandTheme,
   };
@@ -257,7 +280,9 @@ export function useBrandingEditorState() {
       setBrandFontUrl,
       setBrandLogoUrl,
       setBrandPlayerBackgroundImageUrl,
+      setBrandPlayerBackgroundAnchor,
       setBrandProjectorBackgroundImageUrl,
+      setBrandProjectorBackgroundAnchor,
       setBrandBodyBackgroundColor,
       setSpeakerTileBackgroundColor,
       setSpeakerTileTextColor,
@@ -285,7 +310,9 @@ export function useBrandingEditorState() {
     setBrandFontUrls,
     setBrandLogoUrl,
     setBrandPlayerBackgroundImageUrl,
+    setBrandPlayerBackgroundAnchor,
     setBrandProjectorBackgroundImageUrl,
+    setBrandProjectorBackgroundAnchor,
     setBrandBodyBackgroundColor,
     setSpeakerTileBackgroundColor,
     setSpeakerTileTextColor,
@@ -365,9 +392,14 @@ export function useBrandingEditorState() {
       brandFontFamily,
       brandFontUrl,
       brandFontUrls,
+      projectorQuestionFontFamily,
+      projectorQuestionFontUrl,
+      projectorQuestionFontUrls,
       brandLogoUrl,
       brandPlayerBackgroundImageUrl,
+      brandPlayerBackgroundAnchor,
       brandProjectorBackgroundImageUrl,
+      brandProjectorBackgroundAnchor,
       brandBodyBackgroundColor,
       brandTheme,
       projectorJoinQrVisible,
@@ -420,9 +452,14 @@ export function useBrandingEditorState() {
     brandFontFamily,
     brandFontUrl,
     brandFontUrls,
+    projectorQuestionFontFamily,
+    projectorQuestionFontUrl,
+    projectorQuestionFontUrls,
     brandLogoUrl,
     brandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor,
     brandBodyBackgroundColor,
     brandTheme,
     projectorJoinQrVisible,
@@ -512,12 +549,22 @@ export function useBrandingEditorState() {
     setBrandFontUrl,
     brandFontUrls,
     setBrandFontUrls,
+    projectorQuestionFontFamily,
+    setProjectorQuestionFontFamily,
+    projectorQuestionFontUrl,
+    setProjectorQuestionFontUrl,
+    projectorQuestionFontUrls,
+    setProjectorQuestionFontUrls,
     brandLogoUrl,
     setBrandLogoUrl,
     brandPlayerBackgroundImageUrl,
     setBrandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
+    setBrandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl,
     setBrandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor,
+    setBrandProjectorBackgroundAnchor,
     brandBodyBackgroundColor,
     setBrandBodyBackgroundColor,
     brandTheme,

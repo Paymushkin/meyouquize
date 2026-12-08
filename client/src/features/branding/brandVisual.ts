@@ -1,9 +1,17 @@
+import type { BrandBackgroundAnchor } from "@meyouquize/shared";
+
 type BrandVisualInput = {
   backgroundImageUrl?: string;
-  /** При cover: bottom — обрезать сверху, center — по центру (по умолчанию). */
-  backgroundAnchor?: "center" | "bottom";
+  /** При cover: top / center / bottom — куда прижать картинку по вертикали. */
+  backgroundAnchor?: BrandBackgroundAnchor;
   backgroundAttachment?: "scroll" | "fixed";
 };
+
+function anchorToCssPosition(anchor: BrandBackgroundAnchor | undefined): string {
+  if (anchor === "top") return "center top";
+  if (anchor === "bottom") return "center bottom";
+  return "center";
+}
 
 function hexToRgba(hex: string, alpha: number): string {
   const normalized = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#000000";
@@ -22,7 +30,7 @@ export function buildBrandBackground(input: BrandVisualInput): {
   backgroundAttachment?: string;
 } {
   const hasImage = !!input.backgroundImageUrl?.trim();
-  const imagePosition = input.backgroundAnchor === "bottom" ? "center bottom" : "center";
+  const imagePosition = anchorToCssPosition(input.backgroundAnchor);
   const attachment =
     input.backgroundAttachment === "fixed" && hasImage ? "fixed, fixed" : undefined;
   if (!hasImage) {

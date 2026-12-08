@@ -4,10 +4,13 @@ import {
   AccordionSummary,
   Box,
   Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import type { SxProps, Theme } from "@mui/material/styles";
+import type { BrandBackgroundAnchor } from "@meyouquize/shared";
 import type { PublicViewSetPatch } from "../../../publicViewContract";
 import { BrandImageUploadTile } from "./BrandImageUploadTile";
 import { CompactColorField } from "./CompactColorField";
@@ -28,12 +31,53 @@ type Props = {
   setBrandLogoUrl: (value: string) => void;
   brandPlayerBackgroundImageUrl: string;
   setBrandPlayerBackgroundImageUrl: (value: string) => void;
+  brandPlayerBackgroundAnchor: BrandBackgroundAnchor;
+  setBrandPlayerBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   brandProjectorBackgroundImageUrl: string;
   setBrandProjectorBackgroundImageUrl: (value: string) => void;
+  brandProjectorBackgroundAnchor: BrandBackgroundAnchor;
+  setBrandProjectorBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   onUploadMedia: (file: File) => Promise<string>;
   onUploadFontError: (message: string) => void;
   emitPatch: (patch: PublicViewSetPatch) => void;
 };
+
+function BackgroundAnchorControl(props: {
+  label: string;
+  value: BrandBackgroundAnchor;
+  onChange: (value: BrandBackgroundAnchor) => void;
+}) {
+  const { label, value, onChange } = props;
+  return (
+    <Stack spacing={0.5}>
+      <Typography variant="caption" color="text.secondary">
+        {label}
+      </Typography>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        fullWidth
+        value={value}
+        onChange={(_event, next: BrandBackgroundAnchor | null) => {
+          if (!next) return;
+          onChange(next);
+        }}
+        sx={{
+          "& .MuiToggleButton-root": {
+            py: 0.25,
+            px: 0.75,
+            fontSize: "0.72rem",
+            textTransform: "none",
+          },
+        }}
+      >
+        <ToggleButton value="top">Сверху</ToggleButton>
+        <ToggleButton value="center">По центру</ToggleButton>
+        <ToggleButton value="bottom">Снизу</ToggleButton>
+      </ToggleButtonGroup>
+    </Stack>
+  );
+}
 
 export function BrandImagesSection(props: Props) {
   const {
@@ -52,8 +96,12 @@ export function BrandImagesSection(props: Props) {
     setBrandLogoUrl,
     brandPlayerBackgroundImageUrl,
     setBrandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
+    setBrandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl,
     setBrandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor,
+    setBrandProjectorBackgroundAnchor,
     onUploadMedia,
     onUploadFontError,
     emitPatch,
@@ -155,6 +203,30 @@ export function BrandImagesSection(props: Props) {
               }}
               clearLabel="Убрать фон проектора"
               onError={onUploadFontError}
+            />
+          </Box>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+              gap: 1.25,
+            }}
+          >
+            <BackgroundAnchorControl
+              label="Положение фона интерфейса"
+              value={brandPlayerBackgroundAnchor}
+              onChange={(next) => {
+                setBrandPlayerBackgroundAnchor(next);
+                emitPatch({ brandPlayerBackgroundAnchor: next });
+              }}
+            />
+            <BackgroundAnchorControl
+              label="Положение фона проектора"
+              value={brandProjectorBackgroundAnchor}
+              onChange={(next) => {
+                setBrandProjectorBackgroundAnchor(next);
+                emitPatch({ brandProjectorBackgroundAnchor: next });
+              }}
             />
           </Box>
         </Stack>

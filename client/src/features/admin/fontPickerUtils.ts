@@ -98,6 +98,28 @@ export function buildBrandFontPatchForSelection(
   };
 }
 
+export function buildProjectorQuestionFontPatchForSelection(
+  cssFamily: string,
+  fonts: AdminFontEntry[],
+): Pick<
+  PublicViewSetPatch,
+  "projectorQuestionFontFamily" | "projectorQuestionFontUrl" | "projectorQuestionFontUrls"
+> {
+  if (!cssFamily.trim()) {
+    return {
+      projectorQuestionFontFamily: "",
+      projectorQuestionFontUrl: "",
+      projectorQuestionFontUrls: [],
+    };
+  }
+  const base = buildBrandFontPatchForSelection(cssFamily, fonts);
+  return {
+    projectorQuestionFontFamily: base.brandFontFamily ?? cssFamily,
+    projectorQuestionFontUrl: base.brandFontUrl ?? "",
+    projectorQuestionFontUrls: base.brandFontUrls ?? [],
+  };
+}
+
 export function familyOptionLabel(option: FontFamilyOption): string {
   if (option.kind === "builtin") return option.family;
   if (option.kind === "variable") return `${option.family} (вариативный)`;

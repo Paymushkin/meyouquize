@@ -21,7 +21,9 @@ export type BrandThemeVisualState = {
   brandFontUrl: string;
   brandLogoUrl: string;
   brandPlayerBackgroundImageUrl: string;
+  brandPlayerBackgroundAnchor: "top" | "center" | "bottom";
   brandProjectorBackgroundImageUrl: string;
+  brandProjectorBackgroundAnchor: "top" | "center" | "bottom";
   brandBodyBackgroundColor: string;
   speakerTileBackgroundColor: string;
   speakerTileTextColor: string;
@@ -47,7 +49,9 @@ const MEYOU_THEME_VISUAL: BrandThemeVisualState = {
   brandFontUrl: "/fonts/roboto/Roboto-VariableFont_wdth,wght.ttf",
   brandLogoUrl: "/logo.svg",
   brandPlayerBackgroundImageUrl: "/event-bg.png",
+  brandPlayerBackgroundAnchor: "bottom",
   brandProjectorBackgroundImageUrl: "/prj.png",
+  brandProjectorBackgroundAnchor: "center",
   brandBodyBackgroundColor: "#000000",
   speakerTileBackgroundColor: "#F3F722",
   speakerTileTextColor: "#000000",
@@ -79,7 +83,9 @@ export function getDefaultBrandThemeVisual(): BrandThemeVisualState {
     brandFontUrl: "",
     brandLogoUrl: "",
     brandPlayerBackgroundImageUrl: "",
+    brandPlayerBackgroundAnchor: "bottom",
     brandProjectorBackgroundImageUrl: "",
+    brandProjectorBackgroundAnchor: "center",
     brandBodyBackgroundColor: "#000000",
     speakerTileBackgroundColor: "#1976d2",
     speakerTileTextColor: "#ffffff",

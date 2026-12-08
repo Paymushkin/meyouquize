@@ -1,5 +1,6 @@
 import {
   normalizePublicViewState,
+  type BrandBackgroundAnchor,
   type BrandThemeId,
   type GeoPollRegionHeatScale,
 } from "@meyouquize/shared";
@@ -47,9 +48,14 @@ export type AdminBrandingVisualSetters = {
   setBrandFontFamily: (value: string) => void;
   setBrandFontUrl: (value: string) => void;
   setBrandFontUrls: (value: string[]) => void;
+  setProjectorQuestionFontFamily: (value: string) => void;
+  setProjectorQuestionFontUrl: (value: string) => void;
+  setProjectorQuestionFontUrls: (value: string[]) => void;
   setBrandLogoUrl: (value: string) => void;
   setBrandPlayerBackgroundImageUrl: (value: string) => void;
+  setBrandPlayerBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   setBrandProjectorBackgroundImageUrl: (value: string) => void;
+  setBrandProjectorBackgroundAnchor: (value: BrandBackgroundAnchor) => void;
   setBrandBodyBackgroundColor: (value: string) => void;
   setBrandTheme: (value: BrandThemeId) => void;
 };
@@ -121,9 +127,14 @@ export function applyAdminBrandingVisualFromPublicView(
   setters.setBrandFontUrl(b.brandFontUrl);
   const normalized = normalizePublicViewState(pv);
   setters.setBrandFontUrls(normalized.brandFontUrls ?? []);
+  setters.setProjectorQuestionFontFamily(normalized.projectorQuestionFontFamily);
+  setters.setProjectorQuestionFontUrl(normalized.projectorQuestionFontUrl);
+  setters.setProjectorQuestionFontUrls(normalized.projectorQuestionFontUrls ?? []);
   setters.setBrandLogoUrl(b.brandLogoUrl);
   setters.setBrandPlayerBackgroundImageUrl(b.brandPlayerBackgroundImageUrl);
+  setters.setBrandPlayerBackgroundAnchor(b.brandPlayerBackgroundAnchor);
   setters.setBrandProjectorBackgroundImageUrl(b.brandProjectorBackgroundImageUrl);
+  setters.setBrandProjectorBackgroundAnchor(b.brandProjectorBackgroundAnchor);
   setters.setBrandBodyBackgroundColor(b.brandBodyBackgroundColor);
   setters.setBrandTheme(b.brandTheme);
 

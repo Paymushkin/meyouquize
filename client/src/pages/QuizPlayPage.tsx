@@ -405,6 +405,7 @@ export function QuizPlayPage() {
     formBackgroundColor,
     formInputTextColor,
     brandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
     brandBodyBackgroundColor,
     brandLogoUrl,
     brandFontFamily,
@@ -987,7 +988,7 @@ export function QuizPlayPage() {
   // Слой уже position:fixed — без background-attachment:fixed (ломает Safari).
   const fixedBrandBg = buildBrandBackground({
     backgroundImageUrl: brandPlayerBackgroundImageUrl?.trim() || undefined,
-    backgroundAnchor: "bottom",
+    backgroundAnchor: brandPlayerBackgroundAnchor,
   });
   return (
     <>

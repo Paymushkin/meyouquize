@@ -68,9 +68,14 @@ export function brandingEditorStateToEventThemeBranding(state: {
   brandFontFamily: string;
   brandFontUrl: string;
   brandFontUrls: string[];
+  projectorQuestionFontFamily: string;
+  projectorQuestionFontUrl: string;
+  projectorQuestionFontUrls: string[];
   brandLogoUrl: string;
   brandPlayerBackgroundImageUrl: string;
+  brandPlayerBackgroundAnchor: EventThemeBranding["brandPlayerBackgroundAnchor"];
   brandProjectorBackgroundImageUrl: string;
+  brandProjectorBackgroundAnchor: EventThemeBranding["brandProjectorBackgroundAnchor"];
   brandBodyBackgroundColor: string;
   brandTheme: EventThemeBranding["brandTheme"];
   projectorJoinQrVisible: boolean;

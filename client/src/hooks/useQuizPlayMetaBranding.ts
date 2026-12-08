@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
   DEFAULT_NETWORKING_JOIN_FORM_COPY,
   DEFAULT_NETWORKING_JOIN_FORM_FIELDS,
   DEFAULT_NETWORKING_PLAYER_TAB,
@@ -7,6 +8,8 @@ import {
   normalizeNetworkingJoinFormFields,
   normalizeNetworkingJoinFormMode,
   normalizeNetworkingPlayerTab,
+  sanitizeBrandBackgroundAnchor,
+  type BrandBackgroundAnchor,
   type NetworkingJoinFormCopy,
   type NetworkingJoinFormFields,
   type NetworkingJoinFormMode,
@@ -30,6 +33,8 @@ type Params = {
 export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
   const [quizTitle, setQuizTitle] = useState("");
   const [metaBrandPlayerBackgroundImageUrl, setMetaBrandPlayerBackgroundImageUrl] = useState("");
+  const [metaBrandPlayerBackgroundAnchor, setMetaBrandPlayerBackgroundAnchor] =
+    useState<BrandBackgroundAnchor>(DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR);
   const [metaBrandBodyBackgroundColor, setMetaBrandBodyBackgroundColor] =
     useState(DEFAULT_BRAND_BODY_BG);
   const [metaBrandSurfaceColor, setMetaBrandSurfaceColor] = useState(DEFAULT_BRAND_BODY_BG);
@@ -82,6 +87,7 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
         const payload = (await response.json()) as {
           title?: string;
           brandPlayerBackgroundImageUrl?: string;
+          brandPlayerBackgroundAnchor?: BrandBackgroundAnchor;
           brandBodyBackgroundColor?: string;
           brandSurfaceColor?: string;
           brandPrimaryColor?: string;
@@ -104,6 +110,14 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
         }
         if (typeof payload.brandPlayerBackgroundImageUrl === "string") {
           setMetaBrandPlayerBackgroundImageUrl(payload.brandPlayerBackgroundImageUrl);
+        }
+        if (payload.brandPlayerBackgroundAnchor != null) {
+          setMetaBrandPlayerBackgroundAnchor(
+            sanitizeBrandBackgroundAnchor(
+              payload.brandPlayerBackgroundAnchor,
+              DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+            ),
+          );
         }
         if (
           typeof payload.brandBodyBackgroundColor === "string" &&
@@ -217,6 +231,14 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
     if (typeof quiz?.brandPlayerBackgroundImageUrl === "string") {
       setMetaBrandPlayerBackgroundImageUrl(quiz.brandPlayerBackgroundImageUrl);
     }
+    if (quiz?.brandPlayerBackgroundAnchor != null) {
+      setMetaBrandPlayerBackgroundAnchor(
+        sanitizeBrandBackgroundAnchor(
+          quiz.brandPlayerBackgroundAnchor,
+          DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+        ),
+      );
+    }
     if (
       typeof quiz?.brandBodyBackgroundColor === "string" &&
       quiz.brandBodyBackgroundColor.trim()
@@ -244,6 +266,7 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
     quiz?.brandFontUrl,
     quiz?.brandFontUrls,
     quiz?.brandLogoUrl,
+    quiz?.brandPlayerBackgroundAnchor,
     quiz?.brandPlayerBackgroundImageUrl,
     quiz?.brandSurfaceColor,
   ]);
@@ -263,6 +286,14 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
         : metaBrandPlayerBackgroundImageUrl.trim();
     return raw ? resolveClientAssetUrl(raw) : "";
   }, [metaBrandPlayerBackgroundImageUrl, quiz]);
+  const brandPlayerBackgroundAnchor = useMemo(
+    () =>
+      sanitizeBrandBackgroundAnchor(
+        quiz?.brandPlayerBackgroundAnchor ?? metaBrandPlayerBackgroundAnchor,
+        DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+      ),
+    [metaBrandPlayerBackgroundAnchor, quiz?.brandPlayerBackgroundAnchor],
+  );
   const brandLogoUrl = useMemo(() => {
     const raw = quiz != null ? (quiz.brandLogoUrl ?? "").trim() : metaBrandLogoUrl.trim();
     return raw ? resolveClientAssetUrl(raw) : "";
@@ -319,6 +350,7 @@ export function useQuizPlayMetaBranding({ slug, quiz }: Params) {
     formBackgroundColor,
     formInputTextColor,
     brandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
     brandBodyBackgroundColor,
     brandSurfaceColor,
     brandLogoUrl,

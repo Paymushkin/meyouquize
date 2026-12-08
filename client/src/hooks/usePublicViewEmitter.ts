@@ -1,7 +1,11 @@
 import {
+  sanitizeBrandBackgroundAnchor,
   sanitizeBrandThemeId,
   sanitizeBannerLinkUrl,
   sanitizeExternalHttpUrl,
+  DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+  DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR,
+  type BrandBackgroundAnchor,
   type BrandThemeId,
   type ReportModuleId,
 } from "@meyouquize/shared";
@@ -186,9 +190,14 @@ type UsePublicViewEmitterParams = {
   brandFontFamily: string;
   brandFontUrl: string;
   brandFontUrls: string[];
+  projectorQuestionFontFamily: string;
+  projectorQuestionFontUrl: string;
+  projectorQuestionFontUrls: string[];
   brandLogoUrl: string;
   brandPlayerBackgroundImageUrl: string;
+  brandPlayerBackgroundAnchor: BrandBackgroundAnchor;
   brandProjectorBackgroundImageUrl: string;
+  brandProjectorBackgroundAnchor: BrandBackgroundAnchor;
   brandBodyBackgroundColor: string;
   brandTheme: BrandThemeId;
   appliedEventThemeName?: string;
@@ -320,9 +329,14 @@ export function usePublicViewEmitter(params: UsePublicViewEmitterParams) {
     brandFontFamily,
     brandFontUrl,
     brandFontUrls,
+    projectorQuestionFontFamily,
+    projectorQuestionFontUrl,
+    projectorQuestionFontUrls,
     brandLogoUrl,
     brandPlayerBackgroundImageUrl,
+    brandPlayerBackgroundAnchor,
     brandProjectorBackgroundImageUrl,
+    brandProjectorBackgroundAnchor,
     brandBodyBackgroundColor,
     brandTheme,
     appliedEventThemeName,
@@ -551,16 +565,35 @@ export function usePublicViewEmitter(params: UsePublicViewEmitterParams) {
         brandFontFamily: patchStringField(patch, "brandFontFamily", brandFontFamily),
         brandFontUrl: patchStringField(patch, "brandFontUrl", brandFontUrl),
         brandFontUrls: patch.brandFontUrls ?? brandFontUrls,
+        projectorQuestionFontFamily: patchStringField(
+          patch,
+          "projectorQuestionFontFamily",
+          projectorQuestionFontFamily,
+        ),
+        projectorQuestionFontUrl: patchStringField(
+          patch,
+          "projectorQuestionFontUrl",
+          projectorQuestionFontUrl,
+        ),
+        projectorQuestionFontUrls: patch.projectorQuestionFontUrls ?? projectorQuestionFontUrls,
         brandLogoUrl: patchStringField(patch, "brandLogoUrl", brandLogoUrl),
         brandPlayerBackgroundImageUrl: patchStringField(
           patch,
           "brandPlayerBackgroundImageUrl",
           brandPlayerBackgroundImageUrl,
         ),
+        brandPlayerBackgroundAnchor: sanitizeBrandBackgroundAnchor(
+          patch.brandPlayerBackgroundAnchor ?? brandPlayerBackgroundAnchor,
+          DEFAULT_BRAND_PLAYER_BACKGROUND_ANCHOR,
+        ),
         brandProjectorBackgroundImageUrl: patchStringField(
           patch,
           "brandProjectorBackgroundImageUrl",
           brandProjectorBackgroundImageUrl,
+        ),
+        brandProjectorBackgroundAnchor: sanitizeBrandBackgroundAnchor(
+          patch.brandProjectorBackgroundAnchor ?? brandProjectorBackgroundAnchor,
+          DEFAULT_BRAND_PROJECTOR_BACKGROUND_ANCHOR,
         ),
         brandBodyBackgroundColor: patchStringField(
           patch,
@@ -705,9 +738,14 @@ export function usePublicViewEmitter(params: UsePublicViewEmitterParams) {
       brandInputTextColor,
       brandFontFamily,
       brandFontUrl,
+      projectorQuestionFontFamily,
+      projectorQuestionFontUrl,
+      projectorQuestionFontUrls,
       brandLogoUrl,
       brandPlayerBackgroundImageUrl,
+      brandPlayerBackgroundAnchor,
       brandProjectorBackgroundImageUrl,
+      brandProjectorBackgroundAnchor,
       brandBodyBackgroundColor,
       brandTheme,
       appliedEventThemeName,

@@ -64,14 +64,15 @@ export function ProjectorQuestionSection(props: ProjectorQuestionSectionProps) {
     () => voteQuestionTextTypographyStyle(view.voteQuestionTextColor),
     [view.voteQuestionTextColor],
   );
+  const questionTitleFontFamily = view.projectorQuestionFontFamily?.trim() || view.brandFontFamily;
   const questionTitleTypographySx = useMemo(
     () =>
       buildProjectorQuestionTitleTypographySx({
         fontSize: projectorQuestionTitleFontSizeSx(questionLength, titleOptionsCount),
         questionColorSx: questionTextSx,
-        fontFamily: view.brandFontFamily,
+        fontFamily: questionTitleFontFamily,
       }),
-    [questionLength, questionTextSx, titleOptionsCount, view.brandFontFamily],
+    [questionLength, questionTextSx, questionTitleFontFamily, titleOptionsCount],
   );
 
   const projectorQuestionImageSx = {
@@ -90,6 +91,7 @@ export function ProjectorQuestionSection(props: ProjectorQuestionSectionProps) {
     >
       {questionTitle ? (
         <Typography
+          className="mq-projector-question-title"
           variant="h3"
           align="left"
           sx={{
@@ -117,6 +119,7 @@ export function ProjectorQuestionSection(props: ProjectorQuestionSectionProps) {
         >
           {questionTitle ? (
             <Typography
+              className="mq-projector-question-title"
               variant="h3"
               align="left"
               sx={{
