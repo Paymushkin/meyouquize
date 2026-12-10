@@ -35,8 +35,10 @@ import {
   type QuestionType,
   type QuestionTypeSelectValue,
 } from "../../admin/adminEventForm";
+import type { BrandImageSourceMode } from "../../components/admin/branding/BrandImageUploadTile";
 import { CompactColorField } from "../../components/admin/branding/CompactColorField";
 import { ImagePreview } from "../../components/admin/branding/ImagePreview";
+import { sanitizeClientAssetUrl } from "../../utils/safeUrls";
 
 export type AdminEventQuestionDialogOptionsSectionProps = {
   question: QuestionForm;
@@ -53,6 +55,7 @@ export type AdminEventQuestionDialogOptionsSectionProps = {
   onSetRankingTierAt: (rankIdx: number, raw: string) => void;
   onFillRankingTiersDescending: () => void;
   uploadBannerMedia: (file: File) => Promise<string>;
+  imageSourceMode?: Exclude<BrandImageSourceMode, "both">;
 };
 
 /** Варианты ответов, тип вопроса, гео/макс.ответов/баллы и настройки ранжирования. */
@@ -71,6 +74,7 @@ export function AdminEventQuestionDialogOptionsSection({
   onSetRankingTierAt,
   onFillRankingTiersDescending,
   uploadBannerMedia,
+  imageSourceMode = "upload",
 }: AdminEventQuestionDialogOptionsSectionProps) {
   return (
     <>
@@ -143,54 +147,114 @@ export function AdminEventQuestionDialogOptionsSection({
                     />
                   ) : null}
                   {questionAllowsOptionImages(question) ? (
-                    <Stack spacing={0.5} sx={{ width: 72, flexShrink: 0 }}>
-                      <Button
-                        component="label"
-                        variant="outlined"
-                        size="small"
-                        sx={{ p: 0, minWidth: 0, width: 72, height: 56, overflow: "hidden" }}
+                    imageSourceMode === "upload" ? (
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        alignItems="flex-start"
+                        sx={{ flexShrink: 0 }}
                       >
-                        <input
-                          hidden
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const file = e.currentTarget.files?.[0];
-                            e.currentTarget.value = "";
-                            if (!file) return;
-                            try {
-                              const url = await uploadBannerMedia(file);
-                              onUpdateOption(oIndex, { imageUrl: url });
-                            } catch (error) {
-                              onDialogError(
-                                error instanceof Error
-                                  ? error.message
-                                  : "Не удалось загрузить картинку",
-                              );
-                            }
-                          }}
-                        />
-                        <ImagePreview
-                          label={`Вариант ${oIndex + 1}`}
-                          url={option.imageUrl ?? ""}
-                          height={56}
-                        />
-                      </Button>
-                      {option.imageUrl?.trim() ? (
                         <Button
+                          component="label"
+                          variant="outlined"
                           size="small"
-                          color="inherit"
-                          sx={{ minWidth: 0, px: 0.5 }}
-                          onClick={() =>
+                          sx={{ p: 0, minWidth: 0, width: 72, height: 56, overflow: "hidden" }}
+                        >
+                          <input
+                            hidden
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.currentTarget.files?.[0];
+                              e.currentTarget.value = "";
+                              if (!file) return;
+                              try {
+                                const url = await uploadBannerMedia(file);
+                                onUpdateOption(oIndex, { imageUrl: url });
+                              } catch (error) {
+                                onDialogError(
+                                  error instanceof Error
+                                    ? error.message
+                                    : "Не удалось загрузить картинку",
+                                );
+                              }
+                            }}
+                          />
+                          <ImagePreview
+                            label={`Вариант ${oIndex + 1}`}
+                            url={option.imageUrl ?? ""}
+                            height={56}
+                          />
+                        </Button>
+                        {option.imageUrl?.trim() ? (
+                          <Button
+                            size="small"
+                            color="inherit"
+                            sx={{ minWidth: 0, px: 0.5, height: 56 }}
+                            onClick={() =>
+                              onUpdateOption(oIndex, {
+                                imageUrl: undefined,
+                              })
+                            }
+                          >
+                            ×
+                          </Button>
+                        ) : null}
+                      </Stack>
+                    ) : (
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        alignItems="flex-start"
+                        sx={{ width: 180, flexShrink: 0 }}
+                      >
+                        <TextField
+                          size="small"
+                          label="Ссылка"
+                          placeholder="https://… или /media/…"
+                          value={option.imageUrl ?? ""}
+                          onChange={(e) =>
                             onUpdateOption(oIndex, {
-                              imageUrl: undefined,
+                              imageUrl: e.target.value || undefined,
                             })
                           }
-                        >
-                          ×
-                        </Button>
-                      ) : null}
-                    </Stack>
+                          onBlur={(e) => {
+                            const trimmed = e.target.value.trim();
+                            if (!trimmed) {
+                              onUpdateOption(oIndex, { imageUrl: undefined });
+                              return;
+                            }
+                            const safe = sanitizeClientAssetUrl(trimmed);
+                            if (!safe) {
+                              onDialogError("Укажите http(s) ссылку или путь, начинающийся с /");
+                              return;
+                            }
+                            onUpdateOption(oIndex, { imageUrl: safe });
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              (e.target as HTMLInputElement).blur();
+                            }
+                          }}
+                          fullWidth
+                        />
+                        {option.imageUrl?.trim() ? (
+                          <Button
+                            size="small"
+                            color="inherit"
+                            sx={{ minWidth: 0, px: 0.5, mt: 0.5 }}
+                            onClick={() =>
+                              onUpdateOption(oIndex, {
+                                imageUrl: undefined,
+                              })
+                            }
+                          >
+                            ×
+                          </Button>
+                        ) : null}
+                      </Stack>
+                    )
                   ) : null}
                   {question.type === "tag_cloud" && isEditorQuizMode(question) && (
                     <TextField

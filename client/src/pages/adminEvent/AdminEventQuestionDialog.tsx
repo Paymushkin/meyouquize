@@ -13,16 +13,23 @@ import {
   MenuItem,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import type { Dispatch, SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import {
   questionAllowsQuestionImage,
   type OptionForm,
   type QuestionForm,
 } from "../../admin/adminEventForm";
-import { BrandImageUploadTile } from "../../components/admin/branding/BrandImageUploadTile";
+import {
+  BrandImageUploadTile,
+  type BrandImageSourceMode,
+} from "../../components/admin/branding/BrandImageUploadTile";
 import { AdminEventQuestionDialogOptionsSection } from "./AdminEventQuestionDialogOptionsSection";
+
+type QuestionImageSourceMode = Exclude<BrandImageSourceMode, "both">;
 
 export type AdminEventQuestionDialogProps = {
   open: boolean;
@@ -67,6 +74,12 @@ export function AdminEventQuestionDialog({
   onFillRankingTiersDescending,
   uploadBannerMedia,
 }: AdminEventQuestionDialogProps) {
+  const [imageSourceMode, setImageSourceMode] = useState<QuestionImageSourceMode>("upload");
+
+  useEffect(() => {
+    if (open) setImageSourceMode("upload");
+  }, [open]);
+
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth aria-label="Редактор вопроса">
       <DialogTitle
@@ -171,48 +184,80 @@ export function AdminEventQuestionDialog({
                   <MenuItem value="horizontal">Горизонтальная</MenuItem>
                 </TextField>
               )}
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={Boolean(question.useImages)}
-                    onChange={(e) => {
-                      if (!question) return;
-                      const checked = e.target.checked;
-                      if (!checked) {
-                        onUpdateQuestion({
-                          useImages: false,
-                          imageUrl: undefined,
-                          options: question.options.map((option) => ({
-                            ...option,
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ width: "100%", minWidth: 0 }}
+              >
+                <FormControlLabel
+                  sx={{ mr: 0, minWidth: 0 }}
+                  control={
+                    <Checkbox
+                      checked={Boolean(question.useImages)}
+                      onChange={(e) => {
+                        if (!question) return;
+                        const checked = e.target.checked;
+                        if (!checked) {
+                          onUpdateQuestion({
+                            useImages: false,
                             imageUrl: undefined,
-                          })),
-                        });
-                        return;
-                      }
-                      onUpdateQuestion({ useImages: true });
+                            options: question.options.map((option) => ({
+                              ...option,
+                              imageUrl: undefined,
+                            })),
+                          });
+                          return;
+                        }
+                        onUpdateQuestion({ useImages: true });
+                      }}
+                    />
+                  }
+                  label={
+                    question.type === "tag_cloud" ? "Картинка у вопроса" : "Вопрос с картинками"
+                  }
+                />
+                {question.useImages ? (
+                  <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={imageSourceMode}
+                    onChange={(_e, next: QuestionImageSourceMode | null) => {
+                      if (next) setImageSourceMode(next);
                     }}
-                  />
-                }
-                label={question.type === "tag_cloud" ? "Картинка у вопроса" : "Вопрос с картинками"}
-              />
+                    aria-label="Способ добавления картинки"
+                    sx={{
+                      flexShrink: 0,
+                      "& .MuiToggleButton-root": {
+                        px: 1.5,
+                        py: 0.5,
+                        textTransform: "none",
+                      },
+                    }}
+                  >
+                    <ToggleButton value="upload">Загрузка</ToggleButton>
+                    <ToggleButton value="url">Ссылка</ToggleButton>
+                  </ToggleButtonGroup>
+                ) : null}
+              </Stack>
               {question.type === "tag_cloud" && question.useImages ? (
                 <Typography variant="caption" color="text.secondary">
                   У эталонных тегов картинки не поддерживаются.
                 </Typography>
               ) : null}
               {questionAllowsQuestionImage(question) ? (
-                <>
-                  <BrandImageUploadTile
-                    title="Картинка вопроса"
-                    value={question.imageUrl ?? ""}
-                    uploadErrorLabel="Не удалось загрузить картинку"
-                    onUploadMedia={uploadBannerMedia}
-                    onUploaded={(url) => onUpdateQuestion({ imageUrl: url })}
-                    onClear={() => onUpdateQuestion({ imageUrl: undefined })}
-                    clearLabel="Убрать картинку вопроса"
-                    onError={(message) => onDialogError(message)}
-                  />
-                </>
+                <BrandImageUploadTile
+                  title="Картинка вопроса"
+                  value={question.imageUrl ?? ""}
+                  uploadErrorLabel="Не удалось загрузить картинку"
+                  onUploadMedia={uploadBannerMedia}
+                  onUploaded={(url) => onUpdateQuestion({ imageUrl: url })}
+                  onClear={() => onUpdateQuestion({ imageUrl: undefined })}
+                  clearLabel="Убрать картинку вопроса"
+                  onError={(message) => onDialogError(message)}
+                  sourceMode={imageSourceMode}
+                />
               ) : null}
             </Stack>
             <Divider />
@@ -232,6 +277,7 @@ export function AdminEventQuestionDialog({
               onSetRankingTierAt={onSetRankingTierAt}
               onFillRankingTiersDescending={onFillRankingTiersDescending}
               uploadBannerMedia={uploadBannerMedia}
+              imageSourceMode={imageSourceMode}
             />
           </Stack>
         )}
