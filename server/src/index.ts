@@ -1,4 +1,6 @@
 import cluster from "node:cluster";
+import { createServer } from "node:http";
+import { setupMaster, setupWorker } from "@socket.io/sticky";
 import { buildServer } from "./app.js";
 import { env } from "./env.js";
 import { formatErrorForLog, formatRejectionForLog } from "./logging.js";
@@ -28,24 +30,23 @@ function attachClusterWorkerErrorGuards() {
   });
 }
 
-async function startListening() {
+function attachUnhandledRejectionGuard() {
   process.on("unhandledRejection", (reason) => {
     console.error("[process] unhandledRejection", formatRejectionForLog(reason));
   });
+}
 
-  const { httpServer, io } = await buildServer();
-  const server = httpServer.listen(env.port, "0.0.0.0", () => {
-    const role = cluster.isPrimary ? "primary" : "worker";
-    console.log(`[server] listening http://0.0.0.0:${env.port} pid=${process.pid} (${role})`);
-  });
-
+function attachGracefulShutdown(opts: {
+  io: { close: () => void };
+  httpServer: { close: (cb?: (err?: Error) => void) => void };
+}) {
   let shutdownInProgress = false;
   async function gracefulShutdown(signal: string) {
     if (shutdownInProgress) return;
     shutdownInProgress = true;
     console.info(`[server] received ${signal}, shutting down...`);
-    io.close();
-    server.close(() => {
+    opts.io.close();
+    opts.httpServer.close(() => {
       console.info("[server] HTTP server closed");
       process.exit(0);
     });
@@ -63,6 +64,29 @@ async function startListening() {
   });
 }
 
+async function startListening() {
+  attachUnhandledRejectionGuard();
+
+  const { httpServer, io } = await buildServer();
+  const server = httpServer.listen(env.port, "0.0.0.0", () => {
+    const role = cluster.isPrimary ? "primary" : "worker";
+    console.log(`[server] listening http://0.0.0.0:${env.port} pid=${process.pid} (${role})`);
+  });
+
+  attachGracefulShutdown({ io, httpServer: server });
+}
+
+/** Worker under @socket.io/sticky: do not listen — primary routes by Engine.IO sid. */
+async function startStickyWorker() {
+  attachUnhandledRejectionGuard();
+
+  const { httpServer, io } = await buildServer();
+  setupWorker(io);
+  console.info(`[server] sticky worker ready pid=${process.pid}`);
+
+  attachGracefulShutdown({ io, httpServer });
+}
+
 async function runSingleProcess() {
   await ensureMigrationsAppliedOrThrow();
   await resetProjectorViewOnStartup();
@@ -71,10 +95,13 @@ async function runSingleProcess() {
 }
 
 let primaryShutdownInProgress = false;
+let stickyMasterServer: ReturnType<typeof createServer> | null = null;
+
 function shutdownClusterPrimary(signal: string) {
   if (primaryShutdownInProgress) return;
   primaryShutdownInProgress = true;
   console.info(`[cluster] primary received ${signal}, disconnecting workers...`);
+  stickyMasterServer?.close();
   cluster.disconnect(() => {
     console.info("[cluster] workers stopped");
     process.exit(0);
@@ -98,7 +125,21 @@ async function runClusterPrimary() {
   await ensureDemoQuizExists();
 
   const n = env.clusterWorkers;
-  console.info(`[cluster] primary forking ${n} workers (shared port ${env.port}, Redis adapter)`);
+  console.info(
+    `[cluster] primary sticky-routing ${n} workers on :${env.port} (Redis adapter + @socket.io/sticky)`,
+  );
+
+  // Needed so sticky can pass socket handles / buffers between primary and workers.
+  cluster.setupPrimary({ serialization: "advanced" });
+
+  const httpServer = createServer((_req, res) => {
+    res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("workers starting");
+  });
+  stickyMasterServer = httpServer;
+  setupMaster(httpServer, {
+    loadBalancingMethod: "least-connection",
+  });
 
   for (let i = 0; i < n; i++) {
     const worker = cluster.fork();
@@ -117,6 +158,14 @@ async function runClusterPrimary() {
     cluster.fork();
   });
 
+  await new Promise<void>((resolve, reject) => {
+    httpServer.once("error", reject);
+    httpServer.listen(env.port, "0.0.0.0", () => {
+      console.info(`[cluster] sticky master listening http://0.0.0.0:${env.port}`);
+      resolve();
+    });
+  });
+
   process.on("SIGTERM", () => shutdownClusterPrimary("SIGTERM"));
   process.on("SIGINT", () => shutdownClusterPrimary("SIGINT"));
 }
@@ -129,5 +178,5 @@ if (cluster.isPrimary) {
   }
 } else {
   attachClusterWorkerErrorGuards();
-  await startListening();
+  await startStickyWorker();
 }
