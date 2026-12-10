@@ -31,7 +31,7 @@ export const socket = io(SOCKET_URL, {
   timeout: 45_000,
   // websocket первым: без polling→ws upgrade (на рефреше probe часто рвётся →
   // «WS closed before established» + POST …&sid=… 400 Session ID unknown).
-  // Safari/LAN Vite — только polling (см. socketTransportPolicy).
+  // Safari/iOS — только polling (см. socketTransportPolicy).
   ...(preferPollingOnly
     ? {
         transports: ["polling"] as const,

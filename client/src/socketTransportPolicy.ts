@@ -22,18 +22,14 @@ export type SocketTransportContext = {
 };
 
 /**
- * Safari/iOS в LAN/Vite: только polling.
- * Chrome и др.: polling + websocket upgrade.
+ * Safari / iPhone / iPad: только polling.
+ * На проде (ameyou.ru) websocket-first часто даёт connect_error "timeout" и
+ * «WS closed before established» в Mobile Safari — страница зависает на лоадере.
+ * Chrome/Android: websocket первым (без polling→ws upgrade).
  */
 export function shouldPreferPollingOnly(ctx: SocketTransportContext): boolean {
   try {
-    if (!isSafariOrAppleMobileUa(ctx.userAgent)) return false;
-
-    if (isPrivateLanHostname(ctx.pageHostname)) return true;
-    const socketHost = new URL(ctx.socketUrl, ctx.pageOrigin).hostname;
-    if (isPrivateLanHostname(socketHost)) return true;
-    if (ctx.pagePort !== "5173" && ctx.pagePort !== "5174") return false;
-    return new URL(ctx.socketUrl, ctx.pageOrigin).origin === ctx.pageOrigin;
+    return isSafariOrAppleMobileUa(ctx.userAgent);
   } catch {
     return false;
   }

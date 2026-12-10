@@ -54,16 +54,16 @@ describe("shouldPreferPollingOnly", () => {
     expect(shouldPreferPollingOnly({ ...lanVite, userAgent: chromeUa })).toBe(false);
   });
 
-  it("does not force polling for Safari on production host", () => {
-    expect(
-      shouldPreferPollingOnly({
-        userAgent: safariUa,
-        pageHostname: "ameyou.ru",
-        pagePort: "",
-        pageOrigin: "https://ameyou.ru",
-        socketUrl: "https://ameyou.ru",
-      }),
-    ).toBe(false);
+  it("forces polling for Safari/iPhone on production host", () => {
+    const prod = {
+      pageHostname: "ameyou.ru",
+      pagePort: "",
+      pageOrigin: "https://ameyou.ru",
+      socketUrl: "https://ameyou.ru",
+    };
+    expect(shouldPreferPollingOnly({ ...prod, userAgent: safariUa })).toBe(true);
+    expect(shouldPreferPollingOnly({ ...prod, userAgent: iphoneUa })).toBe(true);
+    expect(shouldPreferPollingOnly({ ...prod, userAgent: chromeUa })).toBe(false);
   });
 });
 

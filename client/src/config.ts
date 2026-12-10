@@ -17,7 +17,7 @@ export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 
 /**
  * Socket.IO в Vite (:5173/:5174) — same-origin (прокси `/socket.io` → :4000).
  * Прямой `:4000` с телефона в LAN часто даёт transport error / join timeout;
- * websocket через proxy в Safari тоже ломался — в `socket.ts` для LAN/Vite только polling.
+ * websocket в Safari/iOS (LAN и прод) ломается — в `socket.ts` для Apple только polling.
  */
 function defaultSocketUrl(): string {
   try {
